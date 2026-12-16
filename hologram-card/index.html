@@ -152,13 +152,14 @@
         var r=img[idx], g=img[idx+1], b=img[idx+2];
         var dr=r-br, dg=g-bg, db=b-bb;
         var dist = Math.sqrt(dr*dr+dg*dg+db*db);
-        if (dist < 42) continue;                       // background -> no dot
+        if (dist < 24) continue;                       // background -> no dot
         var lum = (0.299*r + 0.587*g + 0.114*b)/255;  // 0 dark .. 1 bright
-        var a = Math.min(1, (dist-42)/110) * (0.35 + 0.65*(1-lum*0.55)) * pulse;
-        var rad = cw*0.42*(0.55 + 0.75*(1-lum))*(1+0.25*talkPulse);
+        var strength = Math.min(1, (dist-24)/90);      // how much figure vs background
+        var a = (0.30 + 0.70*strength) * (0.55 + 0.45*lum) * pulse;
+        var rad = cw*0.46*(0.70 + 0.50*strength)*(1+0.25*talkPulse);
         var cx = (x+0.5)*cw, cy = (y+0.5)*ch;
         ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + Math.round(120+90*lum) + ',255,' + Math.round(200+40*lum) + ',' + a.toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + Math.round(110+120*lum) + ',255,' + Math.round(190+60*lum) + ',' + a.toFixed(3) + ')';
         ctx.arc(cx, cy, Math.max(rad,0.6), 0, 6.2832);
         ctx.fill();
       }
