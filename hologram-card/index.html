@@ -115,7 +115,7 @@
   var off = document.createElement('canvas');
   var octx = off.getContext('2d', { willReadFrequently:true });
 
-  var COLS = 220;                 // dot columns across the figure
+  var KW = 540;                   // keying resolution across the figure
   var talking = false, talkPulse = 0;
   var dust = [];
   for (var i=0;i<70;i++) dust.push({x:Math.random(), y:Math.random(), r:Math.random()*1.6+.4, s:Math.random()*.0006+.0002, p:Math.random()*6.28});
@@ -131,39 +131,35 @@
     if (src.readyState < 2) return;
     if (!canvas.width) resize();
     var W = canvas.width, H = canvas.height;
-    var rows = Math.round(COLS * (src.videoHeight/src.videoWidth) * (W/H) * (H/W) * (src.videoHeight/src.videoWidth) / (src.videoHeight/src.videoWidth));
-    rows = Math.round(COLS * H / W);
-    off.width = COLS; off.height = rows;
-    octx.drawImage(src, 0, 0, COLS, rows);
-    var img;
-    try { img = octx.getImageData(0,0,COLS,rows).data; } catch(e){ return; }
+    var kh = Math.round(KW * src.videoHeight / src.videoWidth);
+    if (off.width !== KW || off.height !== kh){ off.width = KW; off.height = kh; }
+    octx.drawImage(src, 0, 0, KW, kh);
+    var frameImg;
+    try { frameImg = octx.getImageData(0,0,KW,kh); } catch(e){ return; }
+    var img = frameImg.data;
 
-    // background colour sampled from a corner each frame
-    var br = img[0], bg = img[1], bb = img[2];
+    // background colour sampled from the corners each frame
+    var br = (img[0]+img[(KW-1)*4])/2, bg = (img[1]+img[(KW-1)*4+1])/2, bb = (img[2]+img[(KW-1)*4+2])/2;
+
+    // realistic cutout: key the gray backdrop out, keep his real colours
+    for (var i=0;i<img.length;i+=4){
+      var dr=img[i]-br, dg=img[i+1]-bg, db=img[i+2]-bb;
+      var dist = Math.sqrt(dr*dr+dg*dg+db*db);
+      var a = (dist-26)/55;
+      img[i+3] = a<=0 ? 0 : (a>=1 ? 255 : a*255);
+    }
+    octx.putImageData(frameImg, 0, 0);
 
     ctx.clearRect(0,0,W,H);
-    var cw = W/COLS, ch = H/rows;
-    var pulse = talking ? (0.75 + 0.45*Math.abs(Math.sin(t*0.012))) : 1;
     talkPulse += ((talking?1:0) - talkPulse) * 0.08;
-
-    for (var y=0;y<rows;y++){
-      for (var x=0;x<COLS;x++){
-        var idx = (y*COLS+x)*4;
-        var r=img[idx], g=img[idx+1], b=img[idx+2];
-        var dr=r-br, dg=g-bg, db=b-bb;
-        var dist = Math.sqrt(dr*dr+dg*dg+db*db);
-        if (dist < 24) continue;                       // background -> no dot
-        var lum = (0.299*r + 0.587*g + 0.114*b)/255;  // 0 dark .. 1 bright
-        var strength = Math.min(1, (dist-24)/90);      // how much figure vs background
-        var a = (0.30 + 0.70*strength) * (0.55 + 0.45*lum) * pulse;
-        var rad = cw*0.46*(0.70 + 0.50*strength)*(1+0.25*talkPulse);
-        var cx = (x+0.5)*cw, cy = (y+0.5)*ch;
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + Math.round(110+120*lum) + ',255,' + Math.round(190+60*lum) + ',' + a.toFixed(3) + ')';
-        ctx.arc(cx, cy, Math.max(rad,0.6), 0, 6.2832);
-        ctx.fill();
-      }
-    }
+    // fit figure into canvas, anchored to the bottom (projector disc)
+    var scale = Math.min(W/KW, H/kh) * (1 + 0.02*talkPulse);
+    var dw = KW*scale, dh = kh*scale;
+    ctx.save();
+    ctx.shadowColor = 'rgba(120,255,210,0.55)';
+    ctx.shadowBlur = 26;
+    ctx.drawImage(off, (W-dw)/2, H-dh, dw, dh);
+    ctx.restore();
     // floating dust in the beam
     ctx.fillStyle = 'rgba(170,255,225,0.5)';
     for (var d=0;d<dust.length;d++){
