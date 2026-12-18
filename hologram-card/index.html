@@ -20,7 +20,7 @@
     display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
     touch-action:none;
   }
-  #holoWrap { position:relative; height:min(66dvh, 660px); aspect-ratio:720/956; flex:none; }
+  #holoWrap { position:relative; height:min(66dvh, 660px); width:min(92vw, calc(min(66dvh, 660px) * 720 / 956)); aspect-ratio:720/956; flex:none; }
   body.ar #holoWrap { position:absolute; left:50%; bottom:16%; transform:translateX(-50%); }
   #holo { width:100%; height:100%; display:block; }
   #scan, #beam, #disc { display:none; }
@@ -134,7 +134,8 @@
   function frame(t){
     requestAnimationFrame(frame);
     if (src.readyState < 2) return;
-    if (!canvas.width) resize();
+    var dprNow = Math.min(window.devicePixelRatio||1, 2);
+    if (canvas.width !== Math.round(canvas.clientWidth*dprNow) || canvas.height !== Math.round(canvas.clientHeight*dprNow)) resize();
     var W = canvas.width, H = canvas.height;
     ctx.clearRect(0,0,W,H);
     talkPulse += ((talking?1:0) - talkPulse) * 0.045;
