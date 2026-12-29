@@ -50,12 +50,18 @@ input,select,textarea{font-family:inherit}
   padding:13px;font-size:15px;outline:none;margin-bottom:10px}
 .setup input:focus{border-color:var(--golddim)}
 .setup .row{display:flex;gap:10px}
+.setup .row .btn{flex:1;padding:12px 8px;font-size:14.5px;min-height:50px}
+.cost-lines{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.cost-lines b{color:var(--gold2)}
+.call-timer:empty{display:none}
+body[data-state="idle"] #wave{display:none}
 .btn{border:none;border-radius:13px;padding:14px 18px;font-size:15.5px;font-weight:750;min-height:52px}
 .btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1c1404;flex:1}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
 .btn:active{transform:scale(.98)}
 .setup .result{font-size:13.5px;margin-top:10px;line-height:1.5;min-height:20px}
 .result.ok{color:var(--ok)} .result.bad{color:var(--danger2)}
+.result{white-space:pre-line}
 
 /* call panel */
 .call-panel{flex:0 0 auto;padding:16px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;
@@ -74,6 +80,8 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 @keyframes talk{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(.95)}}
 @media (prefers-reduced-motion:reduce){.ring,.orb{animation:none!important}}
+@media (max-width:560px){.orb-wrap{width:80px;height:80px}.orb{width:64px;height:64px;font-size:29px}.call-panel{padding:12px 16px 10px;gap:7px}.setup{margin-top:10px;padding:13px 14px}.setup p{margin-bottom:9px}.notice{margin-top:10px}}
+@media (max-height:780px){.orb-wrap{width:76px;height:76px}.orb{width:60px;height:60px;font-size:27px}.call-panel{padding:10px 16px 8px;gap:6px}#wave{height:22px}.setup{padding:12px 14px}.setup p{margin-bottom:8px}.btn-call,.btn-end,.btn-interrupt{min-height:50px;padding-top:12px;padding-bottom:12px}.btn-round{width:50px;height:50px}}
 .call-status{font-size:17px;font-weight:700;text-align:center;min-height:23px}
 .call-sub{color:var(--muted);font-size:13px;text-align:center;min-height:18px;max-width:440px;line-height:1.45}
 .call-timer{font-variant-numeric:tabular-nums;color:var(--gold2);font-size:14px;font-weight:700;letter-spacing:.12em;min-height:18px}
@@ -96,7 +104,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 .btn-ptt.holding{background:rgba(232,179,75,.2);border-color:var(--gold);color:var(--gold2)}
 
 /* transcript */
-.transcript{flex:1 1 auto;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.transcript{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .empty-note{color:var(--faint);text-align:center;font-size:14px;margin:auto;max-width:350px;line-height:1.65;padding:20px 0}
 .msg{max-width:86%;padding:11px 14px;border-radius:var(--radius);line-height:1.55;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
 .msg .who{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;opacity:.75}
@@ -192,11 +200,16 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 <div class="notice red" id="errorNotice" hidden></div>
 
 <section class="setup" id="setupCard" hidden>
-  <h2>One key and you're talking to her</h2>
-  <p>Paste your <b>OpenRouter</b> API key — the one you made in November. That single key powers her brain, her ears, and her real ElevenLabs voice. No key yet? Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. It stays only on this device.</p>
+  <h2>One key — and exactly what it costs</h2>
+  <p>Paste your <b>OpenRouter</b> key (the November one). It stays only on this device. No key yet? <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></p>
+  <div class="cost-lines">
+    <b>Brain</b> — Dolphin: fractions of a cent per reply.<br>
+    <b>Voice</b> — Bella (ElevenLabs, her real voice): ~3–4¢ per minute of her talking once any free allowance is used. A free robotic browser voice is in Settings.<br>
+    <b>Ears</b> — browser ears are free in Chrome (Auto uses them when there's no credit). Whisper ears need a $0.50+ balance, then ~0.6¢/min.
+  </div>
   <input type="password" id="setupKey" placeholder="sk-or-v1-…" autocomplete="off" aria-label="OpenRouter API key" />
   <div class="row">
-    <button class="btn ghost" id="setupTestBtn" type="button">Test key</button>
+    <button class="btn ghost" id="setupTestBtn" type="button">Test brain/voice/ears</button>
     <button class="btn gold" id="setupSaveBtn" type="button">Save &amp; call Daisy</button>
   </div>
   <div class="result" id="setupResult" aria-live="polite"></div>
@@ -239,18 +252,18 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Settings">
   <h2>Settings</h2>
-  <p class="sub">One OpenRouter key runs everything — brain, ears, voice. Stored only in this browser on this device, sent only to OpenRouter. This app is fully standalone: no Muse backend.</p>
+  <p class="sub">Her brain runs on your OpenRouter key (fractions of a cent per reply). Voice and ears each have a paid OpenRouter option and a free browser option — you pick per leg, and nothing here calls the whole app free while a paid leg is selected. Key stored only in this browser, sent only to OpenRouter. Fully standalone: no Muse backend.</p>
 
   <section>
     <h3>Your key</h3>
     <div class="field">
       <label for="apiKeyInput">OpenRouter API key</label>
       <input type="password" id="apiKeyInput" placeholder="sk-or-v1-…" autocomplete="off" />
-      <p class="hint">Get or check a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Voice needs a little credit on the account — top up at <a href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits</a>.</p>
+      <p class="hint">Get or check a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Brain and Bella's voice answered on a zero-balance key in testing, but that is a free allowance, not free forever — Bella runs ~3–4¢/min once it's used. Whisper ears need at least $0.50 of balance (free browser ears cover you in Chrome). Top up at <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
     </div>
     <div class="cost-box" id="costBox"></div>
     <div class="test-row">
-      <button class="btn ghost" id="testKeyBtn" type="button">Test key</button>
+      <button class="btn ghost" id="testKeyBtn" type="button">Test brain/voice/ears</button>
       <button class="btn ghost" id="testVoiceBtn" type="button">Test her voice</button>
     </div>
     <div class="result" id="settingsResult" aria-live="polite"></div>
@@ -271,7 +284,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
   <section>
     <h3>Models &amp; voice</h3>
     <div class="field">
-      <label for="brainModelInput">Brain (chat model)</label>
+      <label for="brainModelInput">Brain — Dolphin (fractions of a cent per reply)</label>
       <input type="text" id="brainModelInput" list="brainModels" autocomplete="off" />
       <datalist id="brainModels">
         <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition"></option>
@@ -282,7 +295,15 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
       <p class="hint">Default is Dolphin Venice Edition — uncensored, so Adult Mode actually works. Note: it's text-only, so photos need a vision model typed here instead.</p>
     </div>
     <div class="field">
-      <label for="ttsModelInput">Her voice (speech model)</label>
+      <label for="voiceModeInput">Her voice</label>
+      <select id="voiceModeInput">
+        <option value="elevenlabs">Bella — ElevenLabs (best voice, ~3–4¢/min once free allowance is used)</option>
+        <option value="browser">Browser voice (free, robotic)</option>
+      </select>
+      <p class="hint">Bella is her real voice and the default. The browser voice is the robotic v1 voice — free, and only used if you pick it here or Bella's leg runs out of credit mid-call (she'll tell you and switch for that session). Closest-to-free setup: browser voice + Auto/browser ears, leaving only the brain's fractions of a cent.</p>
+    </div>
+    <div class="field">
+      <label for="ttsModelInput">ElevenLabs model (paid voice)</label>
       <input type="text" id="ttsModelInput" list="ttsModels" autocomplete="off" />
       <datalist id="ttsModels">
         <option value="elevenlabs/eleven-flash-v2.5"></option>
@@ -294,7 +315,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
       <p class="hint">Default is ElevenLabs Flash v2.5 — their fastest, built for live conversation. The v4 models sound richer at double the per-character price.</p>
     </div>
     <div class="field">
-      <label for="voiceInput">Voice</label>
+      <label for="voiceInput">ElevenLabs voice name (paid voice)</label>
       <input type="text" id="voiceInput" list="voiceNames" autocomplete="off" />
       <datalist id="voiceNames">
         <option value="bella"></option><option value="jessica"></option><option value="lily"></option>
@@ -304,7 +325,16 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
       <p class="hint">Bella is the young, soft, feminine default. Jessica and Lily are also young female voices — try them with Test her voice.</p>
     </div>
     <div class="field">
-      <label for="sttModelInput">Her ears (transcription model)</label>
+      <label for="earsModeInput">Her ears</label>
+      <select id="earsModeInput">
+        <option value="auto">Auto — free browser ears if no credit, Whisper if there is (default)</option>
+        <option value="browser">Browser (free) — Chrome speech recognition</option>
+        <option value="whisper">OpenRouter Whisper only (needs $0.50+ balance)</option>
+      </select>
+      <p class="hint">Auto is the set-and-forget choice: she tries Whisper first, and if your OpenRouter balance is under $0.50 she switches to free browser ears for the session and tells you. Browser ears work in Chrome; iPhone Safari has no free speech recognition, so there Whisper ears need at least $0.50 of credit from <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
+    </div>
+    <div class="field">
+      <label for="sttModelInput">Whisper model (when Whisper ears are used)</label>
       <input type="text" id="sttModelInput" list="sttModels" autocomplete="off" />
       <datalist id="sttModels">
         <option value="openai/whisper-1"></option>
@@ -312,7 +342,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
         <option value="openai/whisper-large-v3-turbo"></option>
         <option value="nvidia/parakeet-tdt-0.6b-v3"></option>
       </datalist>
-      <p class="hint">Whisper by default — hears you accurately, swearing and all.</p>
+      <p class="hint">Whisper by default — hears you accurately, swearing and all. It needs at least $0.50 of OpenRouter balance; below that, Auto mode covers you with free browser ears.</p>
     </div>
     <div class="toggle-row">
       <div class="t-text"><b>Interrupt her by talking</b><span>Talk over Daisy and she stops to listen. Headphones make this cleanest; on speaker she might occasionally hear herself — the Interrupt button always works.</span></div>
@@ -350,6 +380,8 @@ var DEFAULTS = {
   ttsModel: "elevenlabs/eleven-flash-v2.5",
   voice: "bella",
   sttModel: "openai/whisper-1",
+  earsMode: "auto",
+  voiceMode: "elevenlabs",
   adult: true,
   bargeIn: true,
   speakTyped: true,
@@ -400,6 +432,11 @@ var browserVoiceWarned = false;
 var callStartAt = 0, callTimerInt = null;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var srRecog = null, srFinal = "", srSilence = null;
+var srInterim = "", srIntentionalStop = false, srRestartCount = 0, srRestartWindowStart = 0;
+var earsFallbackActive = false, whisperBlocked = false, browserEarsBlocked = false, earsUnavailableShown = false, earsChecked = false;
+var voiceFallbackActive = false, voiceChecked = false;
+var costTtsChars = 0, costWhisperSeconds = 0, costBrainReplies = 0, lastRecSeconds = 0;
+var suppressRecTranscribe = false, lastAssistantText = "";
 
 var transcriptEl = $("transcript"), statusEl = $("callStatus"), subEl = $("callSub"),
     timerEl = $("callTimer"), pillEl = $("callPill");
@@ -423,7 +460,7 @@ function refreshChrome() {
   $("adultPill").hidden = !settings.adult;
   $("setupCard").hidden = !!settings.apiKey.trim();
   $("brainLabel").textContent = settings.apiKey.trim()
-    ? "Her brain: " + settings.brainModel.split("/").pop() + " · voice: " + settings.voice
+    ? settings.brainModel.split("/").pop() + " · " + (settings.voiceMode === "browser" ? "free browser voice" : settings.voice + " (ElevenLabs)") + " · ears: " + settings.earsMode
     : "Your girl, on your own line — add your key below";
 }
 
@@ -466,8 +503,8 @@ $("lightboxClose").addEventListener("click", function () { $("lightbox").classLi
 $("lightbox").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
 
 /* ---------- OpenRouter helpers ---------- */
-function authHeaders(json) {
-  var h = { "Authorization": "Bearer " + settings.apiKey.trim() };
+function authHeaders(json, keyOverride) {
+  var h = { "Authorization": "Bearer " + (keyOverride || settings.apiKey).trim() };
   if (json) h["Content-Type"] = "application/json";
   return h;
 }
@@ -476,25 +513,106 @@ function plainError(status, bodyText) {
   try { var j = JSON.parse(bodyText); msg = (j.error && (j.error.message || j.error)) || j.message || ""; } catch (e) {}
   msg = String(msg || "").slice(0, 200);
   if (status === 401 || status === 403) return "OpenRouter rejected the key (HTTP " + status + "). Check the key in Settings — it should start with sk-or-." + (msg ? " (" + msg + ")" : "");
-  if (status === 402) return "Out of OpenRouter credit (HTTP 402). Top up at openrouter.ai/credits and she'll talk again.";
+  if (status === 402) return "Out of OpenRouter credit (HTTP 402). Audio/transcription needs at least $0.50 in balance — top up at openrouter.ai/settings/credits.";
   if (status === 404) return "That model wasn't found (HTTP 404) — check the model name in Settings. (" + msg + ")";
   if (status === 429) return "Rate limited (HTTP 429) — wait a few seconds and try again.";
   return "OpenRouter error HTTP " + status + (msg ? ": " + msg : "");
 }
-function testKey(key) {
-  return fetch(OR + "/auth/key", { headers: { "Authorization": "Bearer " + key.trim() } })
-    .then(function (r) {
-      if (!r.ok) return r.text().then(function (t) { throw new Error(plainError(r.status, t)); });
-      return r.json();
-    })
-    .then(function (j) {
-      var d = j.data || {};
-      var bits = ["Key works."];
-      if (typeof d.limit_remaining === "number") bits.push("Credit remaining: $" + d.limit_remaining.toFixed(2) + ".");
-      else if (typeof d.usage === "number") bits.push("Used so far: $" + d.usage.toFixed(2) + ".");
-      return bits.join(" ");
-    });
+function browserEarsAvailable() { return !!SR; }
+function effectiveVoiceMode() {
+  return (settings.voiceMode === "browser" || voiceFallbackActive) ? "browser" : "elevenlabs";
 }
+function effectiveEars() {
+  if (settings.earsMode === "browser") return "browser";
+  if (settings.earsMode === "whisper") return "whisper";
+  return earsFallbackActive ? "browser" : "whisper";
+}
+function tinyWavBase64() {
+  /* 1 second of near-silence, 16kHz 16-bit mono WAV — just enough for the ears leg to answer */
+  var rate = 16000, n = rate, bytes = new Uint8Array(44 + n * 2), v = new DataView(bytes.buffer);
+  function wstr(off, str) { for (var i = 0; i < str.length; i++) bytes[off + i] = str.charCodeAt(i); }
+  wstr(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); wstr(8, "WAVE"); wstr(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wstr(36, "data"); v.setUint32(40, n * 2, true);
+  for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin(i / rate * 2 * Math.PI * 220) * 800), true);
+  var bin = "";
+  for (var j = 0; j < bytes.length; j += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000));
+  return btoa(bin);
+}
+function legError(r) {
+  return r.text().then(function (t) {
+    var e = new Error(plainError(r.status, t)); e.status = r.status; throw e;
+  });
+}
+function testBrainLeg(key) {
+  return fetch(OR + "/chat/completions", {
+    method: "POST", headers: authHeaders(true, key),
+    body: JSON.stringify({ model: settings.brainModel, messages: [{ role: "user", content: "Reply with just: ok" }], max_tokens: 8, stream: false })
+  }).then(function (r) { if (!r.ok) return legError(r); return r.json(); })
+    .then(function (j) {
+      if (j.error) throw new Error(j.error.message || "brain returned an error");
+      if (!j.choices || !j.choices.length) throw new Error("brain returned no reply");
+      return { ok: true, msg: "works (" + settings.brainModel.split("/").pop() + ")" };
+    })
+    .catch(function (e) { return { ok: false, status: e.status, msg: e.message }; });
+}
+function testVoiceLeg(key) {
+  if (settings.voiceMode === "browser") {
+    return Promise.resolve(window.speechSynthesis
+      ? { ok: true, msg: "browser voice selected (free, robotic) — no OpenRouter voice charge" }
+      : { ok: false, msg: "browser voice selected but this browser has no speech synthesis" });
+  }
+  return fetchTTS("Hi Shawn, it's Daisy.", key)
+    .then(function (blob) {
+      if (!blob || blob.size < 800) throw new Error("voice returned no audio");
+      return { ok: true, msg: "Bella works (" + settings.voice + " via " + settings.ttsModel.split("/").pop() + ", ~3–4¢/min once free allowance is used)" };
+    })
+    .catch(function (e) { return { ok: false, status: e.status, msg: e.message }; });
+}
+function testEarsLeg(key) {
+  if (settings.earsMode === "browser") {
+    return Promise.resolve(browserEarsAvailable()
+      ? { ok: true, msg: "browser ears selected (free) — Whisper not tested, no charge" }
+      : { ok: false, msg: "browser ears selected but this browser has no speech recognition (iPhone Safari) — use Chrome, or Whisper with $0.50+ balance" });
+  }
+  return fetch(OR + "/audio/transcriptions", {
+    method: "POST", headers: authHeaders(true, key),
+    body: JSON.stringify({ model: settings.sttModel, input_audio: { data: tinyWavBase64(), format: "wav" }, language: "en" })
+  }).then(function (r) {
+    if (r.ok) return { ok: true, msg: "Whisper works (" + settings.sttModel.split("/").pop() + ")" };
+    return r.text().then(function (t) {
+      if (r.status === 402) return { ok: false, needsCredit: true, status: 402, msg: "Whisper needs at least $0.50 of OpenRouter balance" };
+      if (r.status === 400 && !/model/i.test(t)) return { ok: true, msg: "Whisper reachable — balance check passed (silent test clip had no words)" };
+      return { ok: false, status: r.status, msg: plainError(r.status, t) };
+    });
+  }).catch(function (e) { return { ok: false, msg: e.message }; });
+}
+/* Tests all three legs separately so Shawn can see exactly what works before calling. */
+function testAllLegs(key) {
+  return Promise.all([testBrainLeg(key), testVoiceLeg(key), testEarsLeg(key)]).then(function (legs) {
+    var brain = legs[0], voice = legs[1], ears = legs[2];
+    if (ears.needsCredit && settings.earsMode === "auto" && browserEarsAvailable()) earsFallbackActive = true;
+    earsChecked = true; voiceChecked = true;
+    if (ears.ok) { earsFallbackActive = false; whisperBlocked = false; }
+    var earsLine;
+    if (ears.ok) earsLine = "Ears: " + ears.msg + ".";
+    else if (ears.needsCredit && browserEarsAvailable() && settings.earsMode !== "whisper")
+      earsLine = "Ears: " + ears.msg + " — no problem, free browser ears will cover you here. Just talk.";
+    else if (ears.needsCredit && settings.earsMode === "whisper" && browserEarsAvailable())
+      earsLine = "Ears: " + ears.msg + ", and Ears is set to Whisper only. Switch Ears to Auto in Settings for free browser ears, or add credit at openrouter.ai/settings/credits.";
+    else if (ears.needsCredit)
+      earsLine = "Ears: " + ears.msg + ", and this browser has no free speech recognition (iPhone Safari doesn't offer it). Add credit at openrouter.ai/settings/credits, or open this in Chrome where free browser ears work.";
+    else earsLine = "Ears: not working — " + ears.msg;
+    var summary =
+      "Brain: " + (brain.ok ? brain.msg : "NOT working — " + brain.msg) + "\n" +
+      "Voice: " + (voice.ok ? voice.msg : "NOT working — " + voice.msg) + "\n" +
+      earsLine;
+    return { brain: brain, voice: voice, ears: ears, summary: summary,
+             ready: brain.ok && voice.ok && (ears.ok || (ears.needsCredit && browserEarsAvailable() && settings.earsMode !== "whisper")) };
+  });
+}
+function testKey(key) { return testAllLegs(key).then(function (r) { return r.summary; }); }
 </script>
 <script>
 "use strict";
@@ -511,12 +629,12 @@ function splitSentences(text) {
   if (buf.trim()) out.push(buf.trim());
   return out;
 }
-function fetchTTS(text) {
+function fetchTTS(text, keyOverride) {
   return fetch(OR + "/audio/speech", {
-    method: "POST", headers: authHeaders(true),
+    method: "POST", headers: authHeaders(true, keyOverride),
     body: JSON.stringify({ model: settings.ttsModel, input: text, voice: settings.voice, response_format: "mp3" })
   }).then(function (r) {
-    if (!r.ok) return r.text().then(function (t) { throw new Error(plainError(r.status, t)); });
+    if (!r.ok) return r.text().then(function (t) { var e = new Error(plainError(r.status, t)); e.status = r.status; throw e; });
     return r.blob();
   });
 }
@@ -529,10 +647,10 @@ function playBlob(blob) {
     a.play().catch(function () { resolve(); });
   });
 }
-function browserSpeak(text) {
+function browserSpeak(text, intentional) {
   return new Promise(function (resolve) {
     if (!window.speechSynthesis) { resolve(); return; }
-    if (!browserVoiceWarned) {
+    if (!browserVoiceWarned && !intentional) {
       browserVoiceWarned = true;
       addMsg("sys", "Her real voice couldn't load, so the robotic browser voice is covering — that's the fallback, not her. Check the key/credit/voice model in Settings.");
     }
@@ -564,10 +682,16 @@ function makeSpeaker() {
     playing = true;
     item.then(function (blob) {
       if (gen !== speakGen) { playing = false; resolveDone(); return; }
+      if (item.browser) return browserSpeak(item.text, true);
       return blob ? playBlob(blob) : null;
     }).catch(function (err) {
-      showError("Her voice hit a problem: " + err.message);
-      return browserSpeak(item.text);
+      if (err.status === 402 && !voiceFallbackActive) {
+        voiceFallbackActive = true;
+        addMsg("sys", "Bella's ElevenLabs voice ran out of credit, so Daisy switched to the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back.");
+      } else if (err.status !== 402) {
+        showError("Her voice hit a problem: " + err.message);
+      }
+      return browserSpeak(item.text, voiceFallbackActive);
     }).then(function () {
       playing = false;
       if (gen !== speakGen) { resolveDone(); return; }
@@ -577,10 +701,15 @@ function makeSpeaker() {
   return {
     push: function (sentence) {
       if (gen !== speakGen || !sentence.trim()) return;
-      var p = settings.apiKey.trim()
-        ? fetchTTS(sentence)
-        : Promise.reject(new Error("no key"));
+      var useBrowser = effectiveVoiceMode() === "browser";
+      if (!useBrowser) costTtsChars += sentence.length;
+      var p = useBrowser
+        ? Promise.resolve(null)
+        : settings.apiKey.trim()
+          ? fetchTTS(sentence)
+          : Promise.reject(new Error("no key"));
       p.text = sentence;
+      p.browser = useBrowser;
       p.catch(function () {}); /* handled in pump */
       queue.push(p);
       pump();
@@ -608,6 +737,8 @@ function handleUserText(text, imageDataUrl) {
     $("setupKey").focus();
     return;
   }
+  stopBrowserListening();
+  if (recorder && recorder.state === "recording") { suppressRecTranscribe = true; stopRecording(); }
   if (!text && imageDataUrl) text = "Look at this photo I just sent you, baby. Tell me what you see.";
   if (imageDataUrl) addImageMsg("user", imageDataUrl, text);
   else addMsg("user", text);
@@ -646,6 +777,8 @@ function handleUserText(text, imageDataUrl) {
       afterTurn(speaker);
       return;
     }
+    lastAssistantText = reply;
+    costBrainReplies++;
     convo.push({ role: "assistant", content: reply });
     addMsg("ai", reply);
     if (settings.adult && REFUSAL_RE.test(reply)) {
@@ -801,10 +934,32 @@ function drawWave() {
 }
 
 var SPEECH_LEVEL = 0.035, SILENCE_MS = 1400, MAX_TURN_MS = 90000;
+function showEarsUnavailable() {
+  setState("listening", "She can't hear you in this browser",
+    "Type to her below and she'll still answer out loud — or fix her ears with one of the two paths in the message above.");
+  if (earsUnavailableShown) return;
+  earsUnavailableShown = true;
+  var d = addMsg("sys", "Free browser ears aren't available in this browser — iPhone Safari doesn't offer speech recognition, and Whisper ears need at least $0.50 of OpenRouter balance. Two working paths: (1) add credit at openrouter.ai/settings/credits and Whisper ears switch on, or (2) open this app in Chrome, where free browser ears just work. Until then you can type to Daisy and she'll answer out loud.");
+  var b = document.createElement("button"); b.type = "button"; b.textContent = "Add OpenRouter credit";
+  b.addEventListener("click", function () { window.open("https://openrouter.ai/settings/credits", "_blank"); });
+  d.appendChild(document.createElement("br")); d.appendChild(b); scrollDown();
+}
 function startListening() {
-  if (!callActive || muted || aiBusy) return;
+  if (!callActive || muted || aiBusy || aiSpeaking) return;
+  if (effectiveEars() === "browser" || !window.MediaRecorder) {
+    if (!browserEarsAvailable()) { showEarsUnavailable(); return; }
+    if (browserEarsBlocked) {
+      setState("listening", "Mic blocked for browser ears", "Allow the microphone for this page in your browser settings, then end and restart the call. Typing still works.");
+      return;
+    }
+    startBrowserListening();
+    return;
+  }
+  if (whisperBlocked) {
+    setState("listening", "Ears blocked", "Whisper ears hit a wall — check the message above (credit, key, or model), or switch Ears to Auto in Settings for free browser ears. Typing still works.");
+    return;
+  }
   setState("listening", "Listening…", "Just talk, Shawn. Pause when you're done and Daisy answers.");
-  if (!window.MediaRecorder) { startBrowserListening(); return; }
   ensureMic().then(function () {
     if (!callActive || muted || aiBusy || recorder) return;
     recMime = pickMime();
@@ -816,8 +971,10 @@ function startListening() {
     recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
     recorder.onstop = function () {
       var blob = new Blob(recChunks, { type: recMime });
+      lastRecSeconds = Math.max(0, (Math.min(Date.now(), lastLoudAt || Date.now()) - turnStartedAt) / 1000);
       var hadSpeech = speechStarted;
       recorder = null;
+      if (suppressRecTranscribe) { suppressRecTranscribe = false; if (callActive && !aiBusy && !muted && !aiSpeaking) startListening(); return; }
       if (!callActive) return;
       if (pttHeld) return;
       if (!hadSpeech || blob.size < 1200) { if (!aiBusy && !muted) startListening(); return; }
@@ -848,6 +1005,7 @@ function stopRecording() {
   if (recorder && recorder.state === "recording") { try { recorder.stop(); } catch (e) {} }
 }
 function transcribe(blob, mime) {
+  costWhisperSeconds += lastRecSeconds || 0;
   aiBusy = true;
   setState("thinking", "Got it — one sec…", "");
   blob.arrayBuffer().then(function (buf) {
@@ -864,7 +1022,7 @@ function transcribe(blob, mime) {
       })
     });
   }).then(function (r) {
-    if (!r.ok) return r.text().then(function (t) { throw new Error(plainError(r.status, t)); });
+    if (!r.ok) return r.text().then(function (t) { var e = new Error(plainError(r.status, t)); e.status = r.status; throw e; });
     return r.json();
   }).then(function (j) {
     aiBusy = false;
@@ -877,35 +1035,127 @@ function transcribe(blob, mime) {
     handleUserText(text);
   }).catch(function (err) {
     aiBusy = false;
+    if (err.status === 402 && settings.earsMode === "auto" && browserEarsAvailable()) {
+      earsFallbackActive = true;
+      addMsg("sys", "Whisper ears need $0.50 of OpenRouter credit, so Daisy switched to free browser ears for this session — say that again, Shawn, she can hear you now.");
+      if (callActive && !muted) startListening();
+      return;
+    }
+    if (err.status === 402 && settings.earsMode === "auto") {
+      earsFallbackActive = true;
+      showEarsUnavailable();
+      return;
+    }
+    if (err.status === 402) {
+      whisperBlocked = true;
+      addSysWithButton("Whisper ears need at least $0.50 of OpenRouter balance (add it at openrouter.ai/settings/credits). Or switch to free browser ears and just keep talking.",
+        "Switch to free browser ears", function () {
+          settings.earsMode = "auto"; earsFallbackActive = true; whisperBlocked = false;
+          saveSettings(); loadSettingsUI();
+          if (callActive && !muted) startListening();
+        });
+      if (callActive && !muted) startListening();
+      return;
+    }
     showError("Transcription failed: " + err.message);
     addMsg("sys", "She couldn't hear that turn: " + err.message + " You can type instead, or check the ears model in Settings.");
+    if ((err.status === 401 || err.status === 403 || err.status === 404)) {
+      whisperBlocked = true;
+      if (callActive && !muted) startListening();
+      return;
+    }
     if (callActive && !muted) startListening();
   });
 }
 
-/* Browser SpeechRecognition fallback (only if MediaRecorder is missing) */
-function startBrowserListening() {
-  if (!SR) {
-    addMsg("sys", "This browser can't record audio for Daisy. Open the standalone file in Chrome or Safari, or type to her below.");
-    return;
+/* Free browser ears: Web Speech API. Recognition is paused while Daisy thinks/speaks
+   (echo guard); talking over her still cuts in via the mic-level barge watcher below,
+   and the Interrupt / hold-to-talk buttons always work. */
+function normalizeWords(t) {
+  return (t || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function looksLikeEcho(text) {
+  var heard = normalizeWords(text), hers = normalizeWords(lastAssistantText);
+  if (!heard || !hers || heard.length < 12) return false;
+  if (hers.indexOf(heard) !== -1) return true;
+  var hw = heard.split(" "), hit = 0;
+  hw.forEach(function (w) { if (w.length > 2 && hers.indexOf(" " + w + " ") !== -1) hit++; });
+  return hw.length >= 4 && hit / hw.length > 0.75;
+}
+function stopBrowserListening() {
+  clearTimeout(srSilence);
+  if (srRecog) {
+    srIntentionalStop = true;
+    var r = srRecog; srRecog = null;
+    try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} }
   }
+}
+function finishBrowserTurn() {
+  clearTimeout(srSilence);
+  var text = (srFinal + " " + srInterim).replace(/\s+/g, " ").trim();
+  srFinal = ""; srInterim = "";
+  stopBrowserListening();
+  if (!callActive) return;
+  if (!text) { if (!muted && !aiBusy && !aiSpeaking) startListening(); return; }
+  if (looksLikeEcho(text)) { if (!muted && !aiBusy && !aiSpeaking) startListening(); return; }
+  handleUserText(text);
+}
+function startBrowserListening() {
+  if (!callActive || muted || aiBusy || aiSpeaking) return;
+  if (!browserEarsAvailable()) { showEarsUnavailable(); return; }
   if (srRecog) return;
-  srFinal = "";
-  srRecog = new SR();
-  srRecog.continuous = true; srRecog.interimResults = true; srRecog.lang = "en-US";
-  srRecog.onresult = function (ev) {
+  setState("listening", "Listening…", "Free browser ears are on — just talk, Shawn. Pause and Daisy answers.");
+  srFinal = ""; srInterim = ""; srIntentionalStop = false;
+  var recog = new SR();
+  srRecog = recog;
+  recog.continuous = true; recog.interimResults = true; recog.lang = "en-US";
+  recog.onresult = function (ev) {
+    if (srRecog !== recog) return;
+    if (aiSpeaking || aiBusy || muted) return; /* echo guard: never transcribe her own voice */
+    var interim = "";
     for (var i = ev.resultIndex; i < ev.results.length; i++) {
       if (ev.results[i].isFinal) srFinal += ev.results[i][0].transcript + " ";
+      else interim += ev.results[i][0].transcript;
     }
+    srInterim = interim;
+    var heard = (srFinal + interim).trim();
+    if (heard) setState("listening", "Hearing you…", "“" + heard.slice(-90) + "”");
     clearTimeout(srSilence);
-    srSilence = setTimeout(function () {
-      var t = srFinal.trim(); srFinal = "";
-      if (t && !aiBusy) handleUserText(t);
-    }, SILENCE_MS);
+    srSilence = setTimeout(finishBrowserTurn, 1300);
   };
-  srRecog.onend = function () { srRecog = null; if (callActive && !muted && !aiBusy) startBrowserListening(); };
-  srRecog.onerror = function () {};
-  try { srRecog.start(); } catch (e) { srRecog = null; }
+  recog.onerror = function (ev) {
+    if (srRecog !== recog) return;
+    var err = ev && ev.error;
+    if (err === "not-allowed" || err === "service-not-allowed") {
+      browserEarsBlocked = true;
+      showError("The browser blocked speech recognition. Allow the microphone for this page, then restart the call — or add $0.50 of OpenRouter credit for Whisper ears.");
+      addMsg("sys", "Browser ears were blocked by mic permission. Allow the microphone for this page in your browser settings and restart the call, or add at least $0.50 at openrouter.ai/settings/credits to use Whisper ears. Typing still works either way.");
+    }
+    /* no-speech / aborted / network: onend restarts with a loop guard */
+  };
+  recog.onend = function () {
+    if (srRecog && srRecog !== recog) return; /* stale recognizer from a previous turn */
+    if (srRecog === recog) srRecog = null;
+    if (srIntentionalStop || browserEarsBlocked) return;
+    if (!callActive || muted || aiBusy || aiSpeaking) return;
+    if ((srFinal + srInterim).trim()) { finishBrowserTurn(); return; }
+    var now = Date.now();
+    if (now - srRestartWindowStart > 10000) { srRestartWindowStart = now; srRestartCount = 0; }
+    if (++srRestartCount > 6) {
+      browserEarsBlocked = true;
+      addMsg("sys", "Browser ears keep stopping, so Daisy paused them instead of looping. Check the mic permission and your connection, restart the call, or add $0.50 of OpenRouter credit for Whisper ears. Typing still works.");
+      setState("listening", "Browser ears paused", "Restart the call to try again, or type to her below.");
+      return;
+    }
+    setTimeout(function () { if (callActive && !muted && !aiBusy && !aiSpeaking) startBrowserListening(); }, 350);
+  };
+  try { recog.start(); } catch (e) { srRecog = null; }
+}
+function restartListening() {
+  stopBrowserListening();
+  srFinal = ""; srInterim = "";
+  if (recorder && recorder.state === "recording") { suppressRecTranscribe = true; stopRecording(); return; }
+  if (callActive && !muted && !aiBusy && !aiSpeaking) startListening();
 }
 
 /* Barge-in watcher: while Daisy speaks, sustained loud mic = Shawn cutting in */
@@ -928,12 +1178,22 @@ setState = function (state, status, sub) {
 };
 function interrupt() {
   stopSpeaking();
+  stopBrowserListening();
+  srFinal = ""; srInterim = "";
   aiBusy = false;
   setState("listening", "Listening…", "You cut in — go ahead, Shawn.");
   if (callActive && !muted) startListening();
 }
 
 /* ---------- call lifecycle ---------- */
+function estCostCents() {
+  /* list-price estimate: ElevenLabs $40/1M chars = 0.004¢/char; Whisper ~0.6¢/min; brain ~0.05¢/reply */
+  return costTtsChars * 0.004 + (costWhisperSeconds / 60) * 0.6 + costBrainReplies * 0.05;
+}
+function fmtCost() {
+  var c = estCostCents();
+  return c < 0.1 ? "<0.1¢" : c.toFixed(1) + "¢";
+}
 function fmtTime(ms) {
   var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s = s % 60;
   var h = Math.floor(m / 60); m = m % 60;
@@ -948,8 +1208,11 @@ function startCall() {
     window.scrollTo(0, 0);
     return;
   }
+  browserEarsBlocked = false; earsUnavailableShown = false;
+  if (settings.earsMode !== "whisper") whisperBlocked = false;
   ensureMic().then(function () {
     callActive = true; muted = false;
+    costTtsChars = 0; costWhisperSeconds = 0; costBrainReplies = 0;
     $("startCallBtn").hidden = true;
     $("endCallBtn").hidden = false;
     $("muteBtn").hidden = false;
@@ -958,9 +1221,46 @@ function startCall() {
     callStartAt = Date.now();
     timerEl.textContent = "0:00";
     clearInterval(callTimerInt);
-    callTimerInt = setInterval(function () { timerEl.textContent = fmtTime(Date.now() - callStartAt); }, 500);
-    addMsg("sys", "Call started — mic is live. Talk naturally; pause and Daisy answers.");
-    startListening();
+    callTimerInt = setInterval(function () { timerEl.textContent = fmtTime(Date.now() - callStartAt) + " · est. " + fmtCost(); }, 500);
+    var begin = function () {
+      if (!callActive) return;
+      addMsg("sys", "Call started — mic is live (" + (effectiveEars() === "browser" ? "free browser ears" : "Whisper ears ~0.6¢/min") + ", " + (effectiveVoiceMode() === "browser" ? "free browser voice" : "Bella voice ~3–4¢/min") + "). Talk naturally; pause and Daisy answers.");
+      startListening();
+    };
+    var checks = [];
+    if (settings.earsMode !== "browser" && !earsFallbackActive && !earsChecked) checks.push("ears");
+    if (settings.voiceMode === "elevenlabs" && !voiceFallbackActive && !voiceChecked) checks.push("voice");
+    if (checks.length) {
+      setState("thinking", "Checking her " + checks.join(" and ") + "…", "One sec, Shawn — no surprise failures mid-call. Tiny test samples, well under a cent.");
+      var jobs = [];
+      if (checks.indexOf("ears") !== -1) jobs.push(testEarsLeg(settings.apiKey).then(function (ears) {
+        earsChecked = true;
+        if (ears.needsCredit && settings.earsMode === "auto" && browserEarsAvailable()) {
+          earsFallbackActive = true;
+          addMsg("sys", "Whisper ears need $0.50 of OpenRouter credit, so Daisy is on free browser ears — she can hear you, just talk.");
+        } else if (ears.needsCredit && settings.earsMode === "auto") {
+          earsFallbackActive = true;
+        } else if (ears.needsCredit) {
+          whisperBlocked = true;
+          addSysWithButton("Before we start: Whisper ears need at least $0.50 of OpenRouter balance, and Ears is set to Whisper only. Switch to free browser ears, or add credit at openrouter.ai/settings/credits.",
+            "Switch to free browser ears", function () {
+              settings.earsMode = "auto"; earsFallbackActive = true; whisperBlocked = false;
+              saveSettings(); loadSettingsUI();
+              if (callActive && !muted) startListening();
+            });
+        }
+      }).catch(function () {}));
+      if (checks.indexOf("voice") !== -1) jobs.push(testVoiceLeg(settings.apiKey).then(function (voice) {
+        voiceChecked = true;
+        if (!voice.ok && voice.status === 402) {
+          voiceFallbackActive = true;
+          addMsg("sys", "Before we start: Bella's ElevenLabs voice needs credit, so Daisy is on the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back.");
+        } else if (!voice.ok) {
+          addMsg("sys", "Heads up before we start: her Bella voice check failed (" + voice.msg + "). If it fails on the call she'll fall back to the free browser voice and tell you.");
+        }
+      }).catch(function () {}));
+      Promise.all(jobs).then(begin, begin);
+    } else begin();
   }).catch(function (err) {
     showError(err.message);
     addMsg("sys", err.message);
@@ -970,6 +1270,7 @@ function endCall(silent) {
   callActive = false;
   clearInterval(callTimerInt); clearInterval(vadTimer);
   stopSpeaking(); aiBusy = false;
+  stopBrowserListening(); srFinal = ""; srInterim = "";
   stopRecording();
   if (srRecog) { try { srRecog.abort(); } catch (e) {} srRecog = null; }
   if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; }
@@ -982,7 +1283,7 @@ function endCall(silent) {
   $("pttRow").hidden = true;
   timerEl.textContent = "";
   setState("idle", "Call ended", "Tap Call Daisy whenever you want her again. Your transcript stays below.");
-  if (!silent) addMsg("sys", "Call ended.");
+  if (!silent) addMsg("sys", "Call ended. Estimated OpenRouter cost this call: ~" + fmtCost() + " at list prices (any free allowance may make the real charge less; browser voice/ears are free).");
 }
 $("startCallBtn").addEventListener("click", startCall);
 $("endCallBtn").addEventListener("click", function () { endCall(); });
@@ -990,7 +1291,7 @@ $("interruptBtn").addEventListener("click", interrupt);
 $("muteBtn").addEventListener("click", function () {
   muted = !muted;
   this.classList.toggle("off", muted);
-  if (muted) { stopRecording(); setState("listening", "Muted", "Daisy can't hear you. Tap the mic again to unmute."); }
+  if (muted) { stopBrowserListening(); srFinal = ""; srInterim = ""; stopRecording(); setState("listening", "Muted", "Daisy can't hear you. Tap the mic again to unmute."); }
   else if (!aiBusy && !aiSpeaking) startListening();
   else setState(document.body.getAttribute("data-state"), statusEl.textContent, subEl.textContent);
 });
@@ -1005,7 +1306,8 @@ function pttDown(e) {
   pttBtn.textContent = "Listening — release to send";
   if (aiSpeaking || aiBusy) { stopSpeaking(); aiBusy = false; }
   muted = false; $("muteBtn").classList.remove("off");
-  if (!recorder) startListening();
+  if (effectiveEars() === "browser") { if (!srRecog) startBrowserListening(); }
+  else if (!recorder) startListening();
   speechStarted = true; /* whatever he said while holding counts */
 }
 function pttUp(e) {
@@ -1014,7 +1316,8 @@ function pttUp(e) {
   pttBtn.classList.remove("holding");
   pttBtn.textContent = "Hold to talk";
   speechStarted = true;
-  stopRecording();
+  if (effectiveEars() === "browser") finishBrowserTurn();
+  else stopRecording();
 }
 pttBtn.addEventListener("pointerdown", pttDown);
 pttBtn.addEventListener("pointerup", pttUp);
@@ -1083,9 +1386,10 @@ $("setupTestBtn").addEventListener("click", function () {
   var key = $("setupKey").value.trim();
   var out = $("setupResult");
   if (!key) { setResult(out, false, "Paste your key first, Shawn."); return; }
-  setResult(out, true, "Checking…");
-  testKey(key).then(function (msg) { setResult(out, true, msg + " Now tap Save & call Daisy."); })
-    .catch(function (err) { setResult(out, false, err.message); });
+  setResult(out, true, "Checking her brain, voice, and ears…");
+  testAllLegs(key).then(function (r) {
+    setResult(out, r.ready, r.summary + (r.ready ? "\nAll set — tap Save & call Daisy." : "\nFix the line above, then test again."));
+  }).catch(function (err) { setResult(out, false, err.message); });
 });
 $("setupSaveBtn").addEventListener("click", function () {
   var key = $("setupKey").value.trim();
@@ -1093,8 +1397,19 @@ $("setupSaveBtn").addEventListener("click", function () {
   if (!key) { setResult(out, false, "Paste your key first, Shawn."); return; }
   settings.apiKey = key;
   saveSettings(); refreshChrome(); loadSettingsUI();
-  setResult(out, true, "Saved on this device. Calling Daisy…");
-  startCall();
+  setResult(out, true, "Saved on this device. Checking her brain, voice, and ears…");
+  testAllLegs(key).then(function (r) {
+    setResult(out, r.ready, r.summary);
+    if (r.brain.ok && r.voice.ok) {
+      if (r.ears.needsCredit && browserEarsAvailable() && settings.earsMode !== "whisper")
+        addMsg("sys", "Your key has no credit for Whisper ears, so Daisy is on free browser ears — she can hear you, just talk.");
+      startCall();
+    } else {
+      addMsg("sys", "Not calling yet — the check above shows what failed. Fix that line and tap Save & call Daisy again.");
+    }
+  }).catch(function (err) {
+    setResult(out, false, "Couldn't check the key: " + err.message + " Saved anyway — tap Call Daisy to try.");
+  });
 });
 
 /* ---------- settings sheet ---------- */
@@ -1105,9 +1420,12 @@ $("settingsBtn").addEventListener("click", openSheet);
 backdrop.addEventListener("click", closeSheet);
 
 function costText() {
-  return "Rough cost, from OpenRouter's catalog (Dec 2026): her ElevenLabs voice is $40 per million characters — about 3–4¢ for a minute of her talking. " +
-    "Whisper ears are about 0.6¢ a minute of you talking. The Dolphin brain is fractions of a cent per reply. " +
-    "All-in, a 10-minute call runs roughly 25–45¢ depending on how much she talks. Prices can change — the live catalog is at openrouter.ai/models.";
+  return "Costs, plainly (OpenRouter list prices, Dec 2026): Brain — Dolphin, fractions of a cent per reply. " +
+    "Voice — Bella/ElevenLabs ~3–4¢ per minute of her talking once any free allowance is used; browser voice is free and robotic. " +
+    "Ears — browser ears free in Chrome; Whisper needs a $0.50+ balance, then ~0.6¢/min of you talking. " +
+    "In live testing on Dec 29 a brain reply plus a Bella voice sample together cost $0.0009 total on a zero-balance key — the allowance is real but it is not a promise of free forever. " +
+    "The Test button and the first call of a session use tiny samples (well under a cent) so a leg that would fail for balance tells you before the call, not mid-scene. " +
+    "During a call the timer shows a running estimate at list prices.";
 }
 function loadSettingsUI() {
   $("apiKeyInput").value = settings.apiKey;
@@ -1117,6 +1435,8 @@ function loadSettingsUI() {
   $("ttsModelInput").value = settings.ttsModel;
   $("voiceInput").value = settings.voice;
   $("sttModelInput").value = settings.sttModel;
+  $("earsModeInput").value = settings.earsMode;
+  $("voiceModeInput").value = settings.voiceMode;
   $("bargeToggle").checked = settings.bargeIn;
   $("speakToggle").checked = settings.speakTyped;
   $("costBox").textContent = costText();
@@ -1129,27 +1449,44 @@ function readSettingsUI() {
   settings.ttsModel = $("ttsModelInput").value.trim() || DEFAULTS.ttsModel;
   settings.voice = $("voiceInput").value.trim() || DEFAULTS.voice;
   settings.sttModel = $("sttModelInput").value.trim() || DEFAULTS.sttModel;
+  settings.earsMode = $("earsModeInput").value || "auto";
+  settings.voiceMode = $("voiceModeInput").value || "elevenlabs";
   settings.bargeIn = $("bargeToggle").checked;
   settings.speakTyped = $("speakToggle").checked;
 }
 $("saveSettingsBtn").addEventListener("click", function () {
+  var prevKey = settings.apiKey, prevEars = settings.earsMode, prevStt = settings.sttModel, prevVoice = settings.voiceMode + settings.ttsModel + settings.voice;
   readSettingsUI(); saveSettings(); refreshChrome(); closeSheet();
+  if (settings.apiKey !== prevKey || settings.earsMode !== prevEars || settings.sttModel !== prevStt) {
+    earsFallbackActive = false; earsChecked = false;
+  }
+  if (settings.apiKey !== prevKey || settings.voiceMode + settings.ttsModel + settings.voice !== prevVoice) {
+    voiceFallbackActive = false; voiceChecked = false;
+  }
+  whisperBlocked = false; browserEarsBlocked = false; earsUnavailableShown = false;
+  if (settings.earsMode === "whisper") earsFallbackActive = false;
+  if (callActive) restartListening();
   addMsg("sys", settings.apiKey
-    ? "Settings saved. Daisy is " + (settings.adult ? "in Adult Mode" : "in sweet mode") + ", voice: " + settings.voice + "."
+    ? "Settings saved. Daisy is " + (settings.adult ? "in Adult Mode" : "in sweet mode") + ", voice: " + (settings.voiceMode === "browser" ? "free browser voice (robotic)" : settings.voice + " via ElevenLabs (~3–4¢/min)") + ", ears: " + settings.earsMode + "."
     : "Settings saved — but there's still no key, so she can't talk yet.");
 });
 $("testKeyBtn").addEventListener("click", function () {
   readSettingsUI();
   var out = $("settingsResult");
   if (!settings.apiKey) { setResult(out, false, "Paste your key first."); return; }
-  setResult(out, true, "Checking…");
-  testKey(settings.apiKey).then(function (msg) { setResult(out, true, msg); })
+  setResult(out, true, "Checking her brain, voice, and ears…");
+  testAllLegs(settings.apiKey).then(function (r) { setResult(out, r.ready, r.summary); })
     .catch(function (err) { setResult(out, false, err.message); });
 });
 $("testVoiceBtn").addEventListener("click", function () {
   readSettingsUI(); saveSettings(); refreshChrome();
   var out = $("settingsResult");
-  if (!settings.apiKey) { setResult(out, false, "Paste your key first — her voice runs on it."); return; }
+  if (settings.voiceMode === "browser") {
+    setResult(out, true, "That's the free browser voice — robotic, no charge. Pick Bella in Her voice for her real voice (~3–4¢/min).");
+    browserSpeak("Hey Shawn, it's me, Daisy. This is the free browser voice. Robotic, I know.", true);
+    return;
+  }
+  if (!settings.apiKey) { setResult(out, false, "Paste your key first — Bella's voice runs on it."); return; }
   setResult(out, true, "Asking " + settings.voice + " to say hello…");
   stopSpeaking();
   fetchTTS("Hey Shawn, it's me, Daisy. This is how I'll sound on our call. Like it, baby?")
