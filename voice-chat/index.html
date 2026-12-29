@@ -60,6 +60,21 @@ body[data-state="idle"] #wave{display:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
 .btn:active{transform:scale(.98)}
 .setup .result{font-size:13.5px;margin-top:10px;line-height:1.5;min-height:20px}
+.btn-connect{width:100%;border:none;border-radius:14px;padding:18px 14px;font-size:17px;font-weight:850;min-height:62px;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1c1404;box-shadow:0 8px 26px rgba(232,179,75,.3)}
+.btn-connect:active{transform:scale(.98)}
+.btn-connect[disabled]{opacity:.6}
+.connect-steps{margin:10px 0 0!important;font-size:13px!important;text-align:center}
+.or-divider{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--faint);font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.connected-bar{margin:14px 16px 0;padding:13px 16px;border-radius:var(--radius);background:rgba(87,199,133,.08);
+  border:1px solid rgba(87,199,133,.45);flex:0 0 auto;display:flex;align-items:center;gap:12px}
+.connected-bar .dot{width:11px;height:11px;border-radius:50%;background:var(--ok);flex:0 0 auto;box-shadow:0 0 10px rgba(87,199,133,.7)}
+.connected-bar .c-text{flex:1;min-width:0}
+.connected-bar b{display:block;font-size:15.5px}
+.connected-bar span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.45}
+.connected-bar .btn{padding:11px 16px;min-height:48px;font-size:14.5px;flex:0 0 auto}
+@media (max-width:560px){.connected-bar{margin-top:10px;padding:11px 13px}.connected-bar .btn{padding:10px 12px}}
 .result.ok{color:var(--ok)} .result.bad{color:var(--danger2)}
 .result{white-space:pre-line}
 
@@ -196,24 +211,36 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 </header>
 
 <div class="notice gold" id="standaloneNotice" hidden>
-  <b>Heads up:</b> the mic needs this page opened standalone in Chrome or Safari. Inside the Muse preview the mic can be blocked — export/open the file itself and she'll hear you.
+  <b>Heads up:</b> Connect and the mic need this page open on its own in Chrome — inside the Muse preview both can be blocked. Open the hosted Daisy page in Chrome, tap Connect, sign in once, then Call Daisy.
 </div>
 <div class="notice red" id="errorNotice" hidden></div>
 
 <section class="setup" id="setupCard" hidden>
   <h2>The free version — with a good voice</h2>
-  <p>Paste your <b>OpenRouter</b> key (the November one). It stays only on this device. No key yet? <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></p>
-  <div class="cost-lines">
+  <p>No key to type, Shawn. Tap Connect, sign in to OpenRouter once, authorize — and Daisy is set up on this device automatically.</p>
+  <button class="btn-connect" id="connectBtn" type="button">Connect OpenRouter — one tap, no key to type</button>
+  <p class="connect-steps">1. Tap Connect &nbsp;·&nbsp; 2. Sign in (Google) &amp; authorize &nbsp;·&nbsp; 3. Tap Call Daisy</p>
+  <div class="cost-lines" style="margin-top:12px">
     <b>Free mode is ON by default:</b> Daisy free voice (Fish, $0) — a natural feminine voice, <b>not</b> the robotic browser one — plus free browser ears in Chrome.<br>
     <b>Brain</b> — Dolphin: fractions of a cent per reply, covered by free allowance in testing ($0.0009 total for brain+voice tests).<br>
-    <b>Paid upgrades, only if you pick them in Settings:</b> Bella (ElevenLabs) ~3–4¢/min for a premium voice; Whisper ears (needs $0.50+ balance, then ~0.6¢/min) for better hearing, incl. on iPhone Safari.
+    <b>Paid upgrades, only if you pick them in Settings:</b> Bella (ElevenLabs) ~3–4¢/min; Whisper ears (needs $0.50+ balance, then ~0.6¢/min).
   </div>
+  <div class="or-divider">or paste a key</div>
   <input type="password" id="setupKey" placeholder="sk-or-v1-…" autocomplete="off" aria-label="OpenRouter API key" />
   <div class="row">
     <button class="btn ghost" id="setupTestBtn" type="button">Test brain/voice/ears</button>
     <button class="btn gold" id="setupSaveBtn" type="button">Save &amp; call Daisy</button>
   </div>
   <div class="result" id="setupResult" aria-live="polite"></div>
+</section>
+
+<section class="connected-bar" id="connectedBar" hidden aria-live="polite">
+  <span class="dot" aria-hidden="true"></span>
+  <div class="c-text">
+    <b id="connectedTitle">Connected — tap Call Daisy</b>
+    <span id="connectedSub">OpenRouter is connected on this device. Free mode: Fish voice $0 + free browser ears.</span>
+  </div>
+  <button class="btn gold" id="connectedCallBtn" type="button">Call Daisy</button>
 </section>
 
 <section class="call-panel" aria-label="Live call with Daisy">
@@ -264,11 +291,14 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
   </section>
 
   <section>
-    <h3>Your key</h3>
+    <h3>OpenRouter connection</h3>
+    <p class="sub" id="connectionStatus">Not connected yet.</p>
+    <button class="btn-connect" id="connectBtnSettings" type="button" style="margin-bottom:10px">Connect OpenRouter — one tap, no key to type</button>
+    <button class="btn-ghost2" id="disconnectBtn" type="button" style="margin:0 0 6px" hidden>Disconnect (removes the saved key from this device)</button>
     <div class="field">
-      <label for="apiKeyInput">OpenRouter API key</label>
+      <label for="apiKeyInput">…or paste an OpenRouter API key</label>
       <input type="password" id="apiKeyInput" placeholder="sk-or-v1-…" autocomplete="off" />
-      <p class="hint">Get or check a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. In Free mode her Fish voice is $0 and her browser ears are free in Chrome; the Dolphin brain is fractions of a cent per reply, covered by free allowance in testing ($0.0009 total for brain+voice tests). Paid upgrades only if you pick them: Bella ~3–4¢/min; Whisper ears need at least $0.50 of balance. Top up at <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
+      <p class="hint">The Connect button is the easy way — sign in once and the key is saved here for you, never shown in full. Manual keys live at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. In Free mode her Fish voice is $0 and her browser ears are free in Chrome; the Dolphin brain is fractions of a cent per reply, covered by free allowance in testing ($0.0009 total for brain+voice tests). Paid upgrades only if you pick them: Bella ~3–4¢/min; Whisper ears need at least $0.50 of balance. Top up at <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
     </div>
     <div class="cost-box" id="costBox"></div>
     <div class="test-row">
@@ -476,12 +506,31 @@ function showError(msg) {
   if (!msg) { n.hidden = true; return; }
   n.textContent = msg; n.hidden = false;
 }
+function maskedKey() {
+  var k = settings.apiKey.trim();
+  if (!k) return "";
+  return "sk-or-…" + k.slice(-4);
+}
 function refreshChrome() {
+  var connected = !!settings.apiKey.trim();
   $("adultPill").hidden = !settings.adult;
-  $("setupCard").hidden = !!settings.apiKey.trim();
-  $("brainLabel").textContent = settings.apiKey.trim()
+  $("setupCard").hidden = connected;
+  $("connectedBar").hidden = !connected;
+  if (connected) {
+    $("connectedSub").textContent = "OpenRouter connected on this device (" + maskedKey() + "). " +
+      (settings.freeMode ? "Free mode: Fish voice $0 + free browser ears." : "Voice: " + voiceLabel() + " · ears: " + settings.earsMode + ".");
+  }
+  var cs = $("connectionStatus");
+  if (cs) cs.textContent = connected
+    ? "Connected on this device (" + maskedKey() + "). The key is stored only in this browser and never shown in full."
+    : "Not connected yet — tap Connect and sign in once; no key to type.";
+  var db = $("disconnectBtn"); if (db) db.hidden = !connected;
+  var cb = $("connectBtnSettings"); if (cb) cb.textContent = connected
+    ? "Reconnect OpenRouter (sign in again)"
+    : "Connect OpenRouter — one tap, no key to type";
+  $("brainLabel").textContent = connected
     ? settings.brainModel.split("/").pop() + " · " + (settings.voiceMode === "browser" ? "browser voice (robotic)" : settings.voiceMode === "elevenlabs" ? settings.voice + " (ElevenLabs, paid)" : "Daisy free voice (Fish, $0)") + " · ears: " + settings.earsMode + (settings.freeMode ? " · Free mode" : "")
-    : "Your girl, on your own line — add your key below";
+    : "Your girl, on your own line — tap Connect below";
 }
 
 /* ---------- transcript ---------- */
@@ -818,9 +867,9 @@ function handleUserText(text, imageDataUrl) {
   text = (text || "").trim();
   if (!text && !imageDataUrl) return;
   if (!settings.apiKey.trim()) {
-    addMsg("sys", "No OpenRouter key yet — paste yours in the card above (or Settings) and Daisy is live.");
+    addMsg("sys", "Not connected yet, Shawn — tap Connect OpenRouter above, sign in once, and Daisy is live. No key to type.");
     $("setupCard").hidden = false;
-    $("setupKey").focus();
+    window.scrollTo(0, 0);
     return;
   }
   stopBrowserListening();
@@ -1290,8 +1339,7 @@ function startCall() {
   showError("");
   if (!settings.apiKey.trim()) {
     $("setupCard").hidden = false;
-    addMsg("sys", "Paste your OpenRouter key above first, Shawn — then tap Call Daisy.");
-    $("setupKey").focus();
+    addMsg("sys", "Tap Connect OpenRouter above first, Shawn — sign in once, then tap Call Daisy. No key to type.");
     window.scrollTo(0, 0);
     return;
   }
@@ -1581,12 +1629,12 @@ $("saveSettingsBtn").addEventListener("click", function () {
   if (callActive) restartListening();
   addMsg("sys", settings.apiKey
     ? "Settings saved. Daisy is " + (settings.adult ? "in Adult Mode" : "in sweet mode") + (settings.freeMode ? ", Free mode ON (Daisy free voice (Fish, $0), free browser ears, running cost $0.00)" : ", voice: " + voiceLabel() + ", ears: " + settings.earsMode) + "."
-    : "Settings saved — but there's still no key, so she can't talk yet.");
+    : "Settings saved — but you're not connected yet, so she can't talk. Tap Connect OpenRouter in Settings.");
 });
 $("testKeyBtn").addEventListener("click", function () {
   readSettingsUI();
   var out = $("settingsResult");
-  if (!settings.apiKey) { setResult(out, false, "Paste your key first."); return; }
+  if (!settings.apiKey) { setResult(out, false, "Tap Connect OpenRouter above first — or paste a key."); return; }
   setResult(out, true, "Checking her brain, voice, and ears…");
   testAllLegs(settings.apiKey).then(function (r) { setResult(out, r.ready, r.summary); })
     .catch(function (err) { setResult(out, false, err.message); });
@@ -1599,7 +1647,7 @@ $("testVoiceBtn").addEventListener("click", function () {
     browserSpeak("Hey Shawn, it's me, Daisy. This is the free browser voice. Robotic, I know.", true);
     return;
   }
-  if (!settings.apiKey) { setResult(out, false, "Paste your key first — her voice runs on it."); return; }
+  if (!settings.apiKey) { setResult(out, false, "Tap Connect OpenRouter above first — her voice runs on that connection."); return; }
   setResult(out, true, settings.voiceMode === "elevenlabs" ? "Asking Bella to say hello…" : "Asking her free Fish voice to say hello…");
   stopSpeaking();
   fetchTTS("Hey Shawn, it's me, Daisy. This is how I'll sound on our call. Like it, baby?", null, true)
@@ -1624,17 +1672,134 @@ $("downloadBtn").addEventListener("click", function () {
   a.download = "daisy-voice-chat.html";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  addMsg("sys", "Standalone copy downloaded — that single file is the whole app. Open it in Chrome or Safari anywhere; just paste your key once on that device.");
+  addMsg("sys", "Standalone copy downloaded — that single file is the whole app. Open it in Chrome or Safari anywhere; on the hosted page, Connect sets the key up for you, and in a downloaded file you can paste a key once instead.");
+});
+
+/* ---------- OpenRouter one-tap connect (OAuth PKCE) ----------
+   No key is ever typed, displayed in full, or baked into this file. Shawn signs in
+   on openrouter.ai; OpenRouter hands this page a fresh key for his account, which is
+   saved only in this browser's localStorage settings. */
+var PKCE_VERIFIER_KEY = "daisy.openrouter.pkce_verifier";
+function base64Url(bytes) {
+  var bin = "";
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function connectError(msg) {
+  showError(msg);
+  if (!settings.apiKey.trim()) {
+    $("setupCard").hidden = false;
+    setResult($("setupResult"), false, msg);
+  }
+  addSysWithButton(msg, "Try Connect again", connectOpenRouter);
+  window.scrollTo(0, 0);
+}
+function connectOpenRouter() {
+  showError("");
+  if (window.self !== window.top) {
+    connectError("Connect needs this page open on its own in Chrome (not inside the Muse preview) — open the hosted Daisy page in Chrome, then tap Connect there. Signing in inside a preview frame gets blocked by OpenRouter.");
+    return;
+  }
+  if (!/^https?:$/.test(window.location.protocol) || !window.crypto || !crypto.subtle || !crypto.getRandomValues) {
+    connectError("One-tap Connect needs the hosted page over HTTPS in Chrome — it can't run from a downloaded file. Open the hosted Daisy page and tap Connect there, or paste a key below instead.");
+    return;
+  }
+  var btns = [$("connectBtn"), $("connectBtnSettings")];
+  btns.forEach(function (b) { if (b) { b.disabled = true; b.textContent = "Taking you to OpenRouter…"; } });
+  var verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+  try { sessionStorage.setItem(PKCE_VERIFIER_KEY, verifier); }
+  catch (e) {
+    btns.forEach(function (b) { if (b) b.disabled = false; });
+    refreshChrome();
+    connectError("This browser wouldn't store the sign-in code, so Connect can't start. Allow site data/cookies for this page in Chrome, then tap Connect again — or paste a key below.");
+    return;
+  }
+  crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hash) {
+    var challenge = base64Url(new Uint8Array(hash));
+    var callback = window.location.origin + window.location.pathname;
+    window.location.href = "https://openrouter.ai/auth?callback_url=" + encodeURIComponent(callback) +
+      "&code_challenge=" + encodeURIComponent(challenge) + "&code_challenge_method=S256";
+  }).catch(function () {
+    btns.forEach(function (b) { if (b) b.disabled = false; });
+    refreshChrome();
+    connectError("Couldn't start the secure sign-in in this browser. Try again in Chrome, or paste a key below instead.");
+  });
+}
+function handleOAuthCallback() {
+  var params;
+  try { params = new URLSearchParams(window.location.search); } catch (e) { return false; }
+  var code = params.get("code");
+  if (!code) return false;
+  /* Strip the one-time code from the address bar right away. */
+  try { history.replaceState(null, "", window.location.origin + window.location.pathname + window.location.hash); } catch (e) {}
+  var verifier = null;
+  try { verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY); sessionStorage.removeItem(PKCE_VERIFIER_KEY); } catch (e) {}
+  if (!verifier) {
+    connectError("That sign-in came back without its matching security code — that happens if the sign-in finished in a different browser or tab. Tap Connect again and finish signing in in this same tab, Shawn.");
+    return true;
+  }
+  setState("thinking", "Connecting you, Shawn…", "OpenRouter is handing Daisy her key — one sec, nothing for you to type.");
+  if (!settings.apiKey.trim()) {
+    $("setupCard").hidden = false;
+    setResult($("setupResult"), true, "Signed in — finishing the connection…");
+  }
+  fetch(OR + "/auth/keys", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code, code_verifier: verifier, code_challenge_method: "S256" })
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      var j = null;
+      try { j = JSON.parse(t); } catch (e) {}
+      if (!r.ok || !j || !j.key) {
+        var detail = j && j.error ? String(j.error.message || j.error) : "";
+        throw new Error("OpenRouter didn't finish the connection (HTTP " + r.status + (detail ? ": " + detail.slice(0, 160) : "") + "). Nothing was saved. Tap Connect and try signing in again.");
+      }
+      return j.key;
+    });
+  }).then(function (key) {
+    settings.apiKey = String(key).trim();
+    saveSettings(); loadSettingsUI(); refreshChrome();
+    earsFallbackActive = false; earsChecked = false; voiceFallbackActive = false; voiceChecked = false;
+    $("connectedTitle").textContent = "Connected — tap Call Daisy";
+    setState("idle", "Connected — tap Call Daisy",
+      "You're signed in, Shawn. Free mode: her Fish voice is $0 and her browser ears are free. Tap Call Daisy and just talk.");
+    addMsg("sys", "Connected to OpenRouter (" + maskedKey() + ") — no key typed, and it's saved only on this device. Checking her brain, voice, and ears now…");
+    return testAllLegs(settings.apiKey).then(function (r) {
+      addMsg("sys", r.summary + (r.ready
+        ? "\nAll set — tap Call Daisy, baby."
+        : "\nYou're connected; fix the line above if she can't talk yet, or just tap Call Daisy and try her."));
+      if (!r.ready) showError("Connected, but a check failed — see the message in the transcript. Tap Call Daisy to try anyway, or check Settings.");
+    });
+  }).catch(function (err) {
+    setState("idle", "Ready when you are, Shawn", "Tap Connect OpenRouter above, sign in once, and she's on the line — no key to type.");
+    connectError(err.message || "The connection didn't finish. Tap Connect and try signing in again.");
+  });
+  return true;
+}
+$("connectBtn").addEventListener("click", connectOpenRouter);
+$("connectBtnSettings").addEventListener("click", connectOpenRouter);
+$("connectedCallBtn").addEventListener("click", startCall);
+$("disconnectBtn").addEventListener("click", function () {
+  settings.apiKey = "";
+  saveSettings(); loadSettingsUI(); refreshChrome();
+  $("setupKey").value = "";
+  setResult($("settingsResult"), true, "Disconnected. The saved key was removed from this device. Tap Connect any time to sign in again.");
+  setState("idle", "Ready when you are, Shawn", "Tap Connect OpenRouter above, sign in once, and she's on the line — no key to type.");
+  addMsg("sys", "Disconnected — the OpenRouter key was removed from this device. Tap Connect to sign in again whenever you want her back.");
 });
 
 /* ---------- init ---------- */
 if (window.self !== window.top) $("standaloneNotice").hidden = false;
 loadSettingsUI();
 refreshChrome();
-setState("idle", "Ready when you are, Shawn",
-  settings.apiKey.trim()
-    ? "Tap Call Daisy and just talk — hands free, like a phone call. Pause and she answers. Cut in any time."
-    : "Paste your OpenRouter key above, tap Save, and she's on the line.");
+var oauthReturning = handleOAuthCallback();
+if (!oauthReturning) {
+  setState("idle", settings.apiKey.trim() ? "Connected — tap Call Daisy" : "Ready when you are, Shawn",
+    settings.apiKey.trim()
+      ? "Tap Call Daisy and just talk — hands free, like a phone call. Pause and she answers. Cut in any time."
+      : "Tap Connect OpenRouter above, sign in once, and she's on the line — no key to type.");
+}
 </script>
 </body>
 </html>
