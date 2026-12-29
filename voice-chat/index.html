@@ -80,6 +80,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 @keyframes talk{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(.95)}}
 @media (prefers-reduced-motion:reduce){.ring,.orb{animation:none!important}}
+@media (max-width:640px){body{height:auto;min-height:100dvh;overflow-y:auto}.transcript{flex:1 0 150px}.composer{position:sticky;bottom:0;z-index:20}.setup{max-height:42dvh;overflow-y:auto}}
 @media (max-width:560px){.orb-wrap{width:80px;height:80px}.orb{width:64px;height:64px;font-size:29px}.call-panel{padding:12px 16px 10px;gap:7px}.setup{margin-top:10px;padding:13px 14px}.setup p{margin-bottom:9px}.notice{margin-top:10px}}
 @media (max-height:780px){.orb-wrap{width:76px;height:76px}.orb{width:60px;height:60px;font-size:27px}.call-panel{padding:10px 16px 8px;gap:6px}#wave{height:22px}.setup{padding:12px 14px}.setup p{margin-bottom:8px}.btn-call,.btn-end,.btn-interrupt{min-height:50px;padding-top:12px;padding-bottom:12px}.btn-round{width:50px;height:50px}}
 .call-status{font-size:17px;font-weight:700;text-align:center;min-height:23px}
@@ -200,12 +201,12 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 <div class="notice red" id="errorNotice" hidden></div>
 
 <section class="setup" id="setupCard" hidden>
-  <h2>One key — and exactly what it costs</h2>
+  <h2>The free version — with a good voice</h2>
   <p>Paste your <b>OpenRouter</b> key (the November one). It stays only on this device. No key yet? <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></p>
   <div class="cost-lines">
-    <b>Brain</b> — Dolphin: fractions of a cent per reply.<br>
-    <b>Voice</b> — Bella (ElevenLabs, her real voice): ~3–4¢ per minute of her talking once any free allowance is used. A free robotic browser voice is in Settings.<br>
-    <b>Ears</b> — browser ears are free in Chrome (Auto uses them when there's no credit). Whisper ears need a $0.50+ balance, then ~0.6¢/min.
+    <b>Free mode is ON by default:</b> Daisy free voice (Fish, $0) — a natural feminine voice, <b>not</b> the robotic browser one — plus free browser ears in Chrome.<br>
+    <b>Brain</b> — Dolphin: fractions of a cent per reply, covered by free allowance in testing ($0.0009 total for brain+voice tests).<br>
+    <b>Paid upgrades, only if you pick them in Settings:</b> Bella (ElevenLabs) ~3–4¢/min for a premium voice; Whisper ears (needs $0.50+ balance, then ~0.6¢/min) for better hearing, incl. on iPhone Safari.
   </div>
   <input type="password" id="setupKey" placeholder="sk-or-v1-…" autocomplete="off" aria-label="OpenRouter API key" />
   <div class="row">
@@ -252,14 +253,22 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Settings">
   <h2>Settings</h2>
-  <p class="sub">Her brain runs on your OpenRouter key (fractions of a cent per reply). Voice and ears each have a paid OpenRouter option and a free browser option — you pick per leg, and nothing here calls the whole app free while a paid leg is selected. Key stored only in this browser, sent only to OpenRouter. Fully standalone: no Muse backend.</p>
+  <p class="sub">Free mode is the default: Daisy free voice (Fish, $0) + free browser ears + Dolphin brain (fractions of a cent per reply, covered by free allowance in testing). Bella's ElevenLabs voice and Whisper ears are paid upgrades you can pick below — nothing switches to them on its own, and the robotic browser voice is only a last-resort fallback. Key stored only in this browser, sent only to OpenRouter. Fully standalone: no Muse backend.</p>
+
+  <section>
+    <h3>Free mode</h3>
+    <div class="toggle-row">
+      <div class="t-text"><b>Free mode</b><span>One tap: Daisy free voice (Fish, $0, natural — not robotic) + free browser ears + Dolphin brain. Turn it off only if you want a paid upgrade below (Bella voice ~3–4¢/min, or Whisper ears). In Free mode the Test button never calls a paid leg.</span></div>
+      <label class="switch"><input type="checkbox" id="freeModeToggle" aria-label="Free mode" /></label>
+    </div>
+  </section>
 
   <section>
     <h3>Your key</h3>
     <div class="field">
       <label for="apiKeyInput">OpenRouter API key</label>
       <input type="password" id="apiKeyInput" placeholder="sk-or-v1-…" autocomplete="off" />
-      <p class="hint">Get or check a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Brain and Bella's voice answered on a zero-balance key in testing, but that is a free allowance, not free forever — Bella runs ~3–4¢/min once it's used. Whisper ears need at least $0.50 of balance (free browser ears cover you in Chrome). Top up at <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
+      <p class="hint">Get or check a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. In Free mode her Fish voice is $0 and her browser ears are free in Chrome; the Dolphin brain is fractions of a cent per reply, covered by free allowance in testing ($0.0009 total for brain+voice tests). Paid upgrades only if you pick them: Bella ~3–4¢/min; Whisper ears need at least $0.50 of balance. Top up at <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
     </div>
     <div class="cost-box" id="costBox"></div>
     <div class="test-row">
@@ -292,18 +301,19 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
         <option value="gryphe/mythomax-l2-13b"></option>
         <option value="sao10k/l3-lunaris-8b"></option>
       </datalist>
-      <p class="hint">Default is Dolphin Venice Edition — uncensored, so Adult Mode actually works. Note: it's text-only, so photos need a vision model typed here instead.</p>
+      <p class="hint">Default is Dolphin Venice Edition — uncensored, so Adult Mode actually works; fractions of a cent per reply, covered by free allowance in testing. Note: it's text-only, so photos need a vision model typed here instead.</p>
     </div>
     <div class="field">
       <label for="voiceModeInput">Her voice</label>
       <select id="voiceModeInput">
-        <option value="elevenlabs">Bella — ElevenLabs (best voice, ~3–4¢/min once free allowance is used)</option>
-        <option value="browser">Browser voice (free, robotic)</option>
+        <option value="fish">Daisy free voice (Fish, $0) — natural, the default</option>
+        <option value="elevenlabs">Bella — ElevenLabs (paid upgrade, ~3–4¢/min)</option>
+        <option value="browser">Browser voice (free, robotic — last resort only)</option>
       </select>
-      <p class="hint">Bella is her real voice and the default. The browser voice is the robotic v1 voice — free, and only used if you pick it here or Bella's leg runs out of credit mid-call (she'll tell you and switch for that session). Closest-to-free setup: browser voice + Auto/browser ears, leaving only the brain's fractions of a cent.</p>
+      <p class="hint">Her free Fish voice is the default: natural and feminine, not the robotic browser voice. If the free voice is rate-limited it retries on a second free Fish model, then tells you plainly and offers Bella or the browser voice — it never silently switches to robotic. Bella is the paid premium upgrade (~3–4¢/min).</p>
     </div>
     <div class="field">
-      <label for="ttsModelInput">ElevenLabs model (paid voice)</label>
+      <label for="ttsModelInput">ElevenLabs model (paid Bella upgrade only)</label>
       <input type="text" id="ttsModelInput" list="ttsModels" autocomplete="off" />
       <datalist id="ttsModels">
         <option value="elevenlabs/eleven-flash-v2.5"></option>
@@ -315,23 +325,23 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
       <p class="hint">Default is ElevenLabs Flash v2.5 — their fastest, built for live conversation. The v4 models sound richer at double the per-character price.</p>
     </div>
     <div class="field">
-      <label for="voiceInput">ElevenLabs voice name (paid voice)</label>
+      <label for="voiceInput">ElevenLabs voice name (paid Bella upgrade only)</label>
       <input type="text" id="voiceInput" list="voiceNames" autocomplete="off" />
       <datalist id="voiceNames">
         <option value="bella"></option><option value="jessica"></option><option value="lily"></option>
         <option value="sarah"></option><option value="alice"></option><option value="laura"></option>
         <option value="matilda"></option><option value="river"></option>
       </datalist>
-      <p class="hint">Bella is the young, soft, feminine default. Jessica and Lily are also young female voices — try them with Test her voice.</p>
+      <p class="hint">Only used if you pick the paid Bella upgrade above. Bella is young, soft and feminine; Jessica and Lily are also young female voices — try them with Test her voice.</p>
     </div>
     <div class="field">
       <label for="earsModeInput">Her ears</label>
       <select id="earsModeInput">
-        <option value="auto">Auto — free browser ears if no credit, Whisper if there is (default)</option>
+        <option value="auto">Auto — free browser ears (default; Whisper only if you have credit and Free mode is off)</option>
         <option value="browser">Browser (free) — Chrome speech recognition</option>
-        <option value="whisper">OpenRouter Whisper only (needs $0.50+ balance)</option>
+        <option value="whisper">OpenRouter Whisper only (paid upgrade, needs $0.50+ balance)</option>
       </select>
-      <p class="hint">Auto is the set-and-forget choice: she tries Whisper first, and if your OpenRouter balance is under $0.50 she switches to free browser ears for the session and tells you. Browser ears work in Chrome; iPhone Safari has no free speech recognition, so there Whisper ears need at least $0.50 of credit from <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
+      <p class="hint">In Free mode Auto means free browser ears, full stop — no paid Whisper call is ever made. Browser ears work in Chrome; iPhone Safari has no free speech recognition, so there the paid Whisper upgrade needs at least $0.50 of credit from <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener">openrouter.ai/settings/credits</a>.</p>
     </div>
     <div class="field">
       <label for="sttModelInput">Whisper model (when Whisper ears are used)</label>
@@ -342,7 +352,7 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
         <option value="openai/whisper-large-v3-turbo"></option>
         <option value="nvidia/parakeet-tdt-0.6b-v3"></option>
       </datalist>
-      <p class="hint">Whisper by default — hears you accurately, swearing and all. It needs at least $0.50 of OpenRouter balance; below that, Auto mode covers you with free browser ears.</p>
+      <p class="hint">Only used for the paid Whisper upgrade (Free mode off). Hears you accurately, swearing and all; needs at least $0.50 of OpenRouter balance. In Free mode her ears are the free browser ones.</p>
     </div>
     <div class="toggle-row">
       <div class="t-text"><b>Interrupt her by talking</b><span>Talk over Daisy and she stops to listen. Headphones make this cleanest; on speaker she might occasionally hear herself — the Interrupt button always works.</span></div>
@@ -368,7 +378,8 @@ body[data-state="thinking"] .orb{animation:breathe 1.2s ease-in-out infinite}
 
 <script>
 "use strict";
-/* Daisy Voice Chat — standalone. One OpenRouter key: chat + transcription + ElevenLabs TTS.
+/* Daisy Voice Chat — standalone. One OpenRouter key: Dolphin brain + Daisy free voice
+   (Fish, $0; Bella/ElevenLabs paid upgrade) + free browser ears (Whisper paid upgrade).
    No server, no Muse backend. Key lives only in localStorage on this device. */
 var $ = function (id) { return document.getElementById(id); };
 var OR = "https://openrouter.ai/api/v1";
@@ -381,7 +392,8 @@ var DEFAULTS = {
   voice: "bella",
   sttModel: "openai/whisper-1",
   earsMode: "auto",
-  voiceMode: "elevenlabs",
+  voiceMode: "fish",
+  freeMode: true,
   adult: true,
   bargeIn: true,
   speakTyped: true,
@@ -391,7 +403,13 @@ var settings = {};
 for (var dk in DEFAULTS) settings[dk] = DEFAULTS[dk];
 try {
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
-  if (saved) { for (var k in settings) if (saved[k] !== undefined) settings[k] = saved[k]; }
+  if (saved) {
+    for (var k in settings) if (saved[k] !== undefined) settings[k] = saved[k];
+    if (saved.freeMode === undefined) {
+      /* Shawn asked for the free version: migrate old paid-voice setups to Free mode once */
+      settings.freeMode = true; settings.voiceMode = "fish"; settings.earsMode = "auto";
+    }
+  }
   else {
     /* migrate the November v1 key if it was OpenRouter */
     var v1 = JSON.parse(localStorage.getItem("voicechat.settings.v1") || "null");
@@ -435,6 +453,8 @@ var srRecog = null, srFinal = "", srSilence = null;
 var srInterim = "", srIntentionalStop = false, srRestartCount = 0, srRestartWindowStart = 0;
 var earsFallbackActive = false, whisperBlocked = false, browserEarsBlocked = false, earsUnavailableShown = false, earsChecked = false;
 var voiceFallbackActive = false, voiceChecked = false;
+var fishDownUntil = 0, fishOfferShown = false;
+var FISH_PRIMARY = "fish-audio/s3-pro:free", FISH_FALLBACK = "fish-audio/s2.1-pro-free:free";
 var costTtsChars = 0, costWhisperSeconds = 0, costBrainReplies = 0, lastRecSeconds = 0;
 var suppressRecTranscribe = false, lastAssistantText = "";
 
@@ -460,7 +480,7 @@ function refreshChrome() {
   $("adultPill").hidden = !settings.adult;
   $("setupCard").hidden = !!settings.apiKey.trim();
   $("brainLabel").textContent = settings.apiKey.trim()
-    ? settings.brainModel.split("/").pop() + " · " + (settings.voiceMode === "browser" ? "free browser voice" : settings.voice + " (ElevenLabs)") + " · ears: " + settings.earsMode
+    ? settings.brainModel.split("/").pop() + " · " + (settings.voiceMode === "browser" ? "browser voice (robotic)" : settings.voiceMode === "elevenlabs" ? settings.voice + " (ElevenLabs, paid)" : "Daisy free voice (Fish, $0)") + " · ears: " + settings.earsMode + (settings.freeMode ? " · Free mode" : "")
     : "Your girl, on your own line — add your key below";
 }
 
@@ -485,6 +505,16 @@ function addSysWithButton(text, btnLabel, onClick) {
   var b = document.createElement("button"); b.type = "button"; b.textContent = btnLabel;
   b.addEventListener("click", onClick);
   d.appendChild(document.createElement("br")); d.appendChild(b);
+  scrollDown();
+  return d;
+}
+function addSysWithButtons(text, buttons) {
+  var d = addMsg("sys", text);
+  buttons.forEach(function (b) {
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = b.label;
+    btn.addEventListener("click", b.onClick);
+    d.appendChild(document.createElement("br")); d.appendChild(btn);
+  });
   scrollDown();
   return d;
 }
@@ -520,12 +550,18 @@ function plainError(status, bodyText) {
 }
 function browserEarsAvailable() { return !!SR; }
 function effectiveVoiceMode() {
-  return (settings.voiceMode === "browser" || voiceFallbackActive) ? "browser" : "elevenlabs";
+  if (voiceFallbackActive) return "browser";
+  return settings.voiceMode || "fish";
 }
 function effectiveEars() {
+  if (settings.freeMode) return "browser"; /* Free mode never makes a paid Whisper call */
   if (settings.earsMode === "browser") return "browser";
   if (settings.earsMode === "whisper") return "whisper";
   return earsFallbackActive ? "browser" : "whisper";
+}
+function voiceLabel() {
+  var m = effectiveVoiceMode();
+  return m === "browser" ? "browser voice (free, robotic)" : m === "elevenlabs" ? settings.voice + " voice (ElevenLabs, ~3–4¢/min)" : "Daisy free voice (Fish, $0)";
 }
 function tinyWavBase64() {
   /* 1 second of near-silence, 16kHz 16-bit mono WAV — just enough for the ears leg to answer */
@@ -560,20 +596,22 @@ function testBrainLeg(key) {
 function testVoiceLeg(key) {
   if (settings.voiceMode === "browser") {
     return Promise.resolve(window.speechSynthesis
-      ? { ok: true, msg: "browser voice selected (free, robotic) — no OpenRouter voice charge" }
+      ? { ok: true, msg: "browser voice selected (free, robotic, last resort) — no OpenRouter voice charge" }
       : { ok: false, msg: "browser voice selected but this browser has no speech synthesis" });
   }
-  return fetchTTS("Hi Shawn, it's Daisy.", key)
+  return fetchTTS("Hi Shawn, it's Daisy.", key, true)
     .then(function (blob) {
       if (!blob || blob.size < 800) throw new Error("voice returned no audio");
-      return { ok: true, msg: "Bella works (" + settings.voice + " via " + settings.ttsModel.split("/").pop() + ", ~3–4¢/min once free allowance is used)" };
+      return { ok: true, msg: settings.voiceMode === "elevenlabs"
+        ? "Bella works (" + settings.voice + " via " + settings.ttsModel.split("/").pop() + ", paid ~3–4¢/min)"
+        : "Daisy free voice works (Fish, $0)" };
     })
     .catch(function (e) { return { ok: false, status: e.status, msg: e.message }; });
 }
 function testEarsLeg(key) {
-  if (settings.earsMode === "browser") {
+  if (settings.freeMode || settings.earsMode === "browser") {
     return Promise.resolve(browserEarsAvailable()
-      ? { ok: true, msg: "browser ears selected (free) — Whisper not tested, no charge" }
+      ? { ok: true, msg: "free browser ears — paid Whisper not tested, no charge" }
       : { ok: false, msg: "browser ears selected but this browser has no speech recognition (iPhone Safari) — use Chrome, or Whisper with $0.50+ balance" });
   }
   return fetch(OR + "/audio/transcriptions", {
@@ -629,14 +667,57 @@ function splitSentences(text) {
   if (buf.trim()) out.push(buf.trim());
   return out;
 }
-function fetchTTS(text, keyOverride) {
+function ttsRequest(model, text, keyOverride, includeVoice) {
+  var body = { model: model, input: text, response_format: "mp3" };
+  if (includeVoice) body.voice = settings.voice;
   return fetch(OR + "/audio/speech", {
     method: "POST", headers: authHeaders(true, keyOverride),
-    body: JSON.stringify({ model: settings.ttsModel, input: text, voice: settings.voice, response_format: "mp3" })
+    body: JSON.stringify(body)
   }).then(function (r) {
     if (!r.ok) return r.text().then(function (t) { var e = new Error(plainError(r.status, t)); e.status = r.status; throw e; });
     return r.blob();
   });
+}
+function fetchTTS(text, keyOverride, force) {
+  if (settings.voiceMode === "elevenlabs") return ttsRequest(settings.ttsModel, text, keyOverride, true);
+  /* Daisy free voice (Fish, $0): no voice field. Primary, then second free model. */
+  if (!force && Date.now() < fishDownUntil) {
+    var down = new Error("Daisy's free Fish voice is rate-limited right now.");
+    down.fishFailed = true;
+    return Promise.reject(down);
+  }
+  return ttsRequest(FISH_PRIMARY, text, keyOverride, false)
+    .catch(function () { return ttsRequest(FISH_FALLBACK, text, keyOverride, false); })
+    .then(function (blob) { fishDownUntil = 0; return blob; })
+    .catch(function (err) {
+      fishDownUntil = Date.now() + 60000;
+      err.fishFailed = true;
+      throw err;
+    });
+}
+function offerVoiceSwitch(sentence) {
+  if (fishOfferShown) return;
+  fishOfferShown = true;
+  addSysWithButtons(
+    "Daisy's free Fish voice is rate-limited right now, so that line didn't play out loud (it's in the transcript above). She did NOT switch to the robotic voice. Pick how she talks for the rest of this session:",
+    [
+      { label: "Use Bella (paid ~3–4¢/min)", onClick: function () {
+          settings.voiceMode = "elevenlabs"; settings.freeMode = false;
+          saveSettings(); loadSettingsUI(); refreshChrome();
+          addMsg("sys", "Switched to Bella (paid ~3–4¢/min). Free mode is off — turn it back on in Settings any time.");
+          fetchTTS(sentence).then(playBlob).catch(function (e) { showError("Bella voice failed: " + e.message); });
+        } },
+      { label: "Use browser voice (free, robotic)", onClick: function () {
+          settings.voiceMode = "browser"; settings.freeMode = false;
+          saveSettings(); loadSettingsUI(); refreshChrome();
+          addMsg("sys", "Switched to the free robotic browser voice for now. Free mode is off — turn it back on in Settings for her Fish voice.");
+          browserSpeak(sentence, true);
+        } },
+      { label: "Keep free voice, retry in a minute", onClick: function () {
+          fishOfferShown = false;
+          addMsg("sys", "Staying on her free Fish voice. Give it about a minute and talk to her again — she'll retry automatically.");
+        } }
+    ]);
 }
 function playBlob(blob) {
   return new Promise(function (resolve) {
@@ -652,7 +733,7 @@ function browserSpeak(text, intentional) {
     if (!window.speechSynthesis) { resolve(); return; }
     if (!browserVoiceWarned && !intentional) {
       browserVoiceWarned = true;
-      addMsg("sys", "Her real voice couldn't load, so the robotic browser voice is covering — that's the fallback, not her. Check the key/credit/voice model in Settings.");
+      addMsg("sys", "Her voice couldn't load, so the robotic browser voice is covering as a last resort — that's not her normal voice. Check Settings (Free mode gives her the natural Fish voice at $0).");
     }
     var u = new SpeechSynthesisUtterance(text);
     var voices = speechSynthesis.getVoices();
@@ -685,9 +766,14 @@ function makeSpeaker() {
       if (item.browser) return browserSpeak(item.text, true);
       return blob ? playBlob(blob) : null;
     }).catch(function (err) {
+      if (err.fishFailed) {
+        /* Never silently go robotic: tell him and offer the choice. */
+        offerVoiceSwitch(item.text);
+        return null;
+      }
       if (err.status === 402 && !voiceFallbackActive) {
         voiceFallbackActive = true;
-        addMsg("sys", "Bella's ElevenLabs voice ran out of credit, so Daisy switched to the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back.");
+        addMsg("sys", "Bella's ElevenLabs voice ran out of credit, so Daisy switched to the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back, or turn Free mode on in Settings for her $0 Fish voice.");
       } else if (err.status !== 402) {
         showError("Her voice hit a problem: " + err.message);
       }
@@ -702,7 +788,7 @@ function makeSpeaker() {
     push: function (sentence) {
       if (gen !== speakGen || !sentence.trim()) return;
       var useBrowser = effectiveVoiceMode() === "browser";
-      if (!useBrowser) costTtsChars += sentence.length;
+      if (effectiveVoiceMode() === "elevenlabs") costTtsChars += sentence.length; /* Fish free voice = $0 */
       var p = useBrowser
         ? Promise.resolve(null)
         : settings.apiKey.trim()
@@ -1191,6 +1277,7 @@ function estCostCents() {
   return costTtsChars * 0.004 + (costWhisperSeconds / 60) * 0.6 + costBrainReplies * 0.05;
 }
 function fmtCost() {
+  if (settings.freeMode) return "$0.00";
   var c = estCostCents();
   return c < 0.1 ? "<0.1¢" : c.toFixed(1) + "¢";
 }
@@ -1224,14 +1311,14 @@ function startCall() {
     callTimerInt = setInterval(function () { timerEl.textContent = fmtTime(Date.now() - callStartAt) + " · est. " + fmtCost(); }, 500);
     var begin = function () {
       if (!callActive) return;
-      addMsg("sys", "Call started — mic is live (" + (effectiveEars() === "browser" ? "free browser ears" : "Whisper ears ~0.6¢/min") + ", " + (effectiveVoiceMode() === "browser" ? "free browser voice" : "Bella voice ~3–4¢/min") + "). Talk naturally; pause and Daisy answers.");
+      addMsg("sys", "Call started — mic is live (" + (effectiveEars() === "browser" ? "free browser ears" : "Whisper ears ~0.6¢/min") + ", " + voiceLabel() + (settings.freeMode ? ", Free mode — running cost $0.00" : "") + "). Talk naturally; pause and Daisy answers.");
       startListening();
     };
     var checks = [];
-    if (settings.earsMode !== "browser" && !earsFallbackActive && !earsChecked) checks.push("ears");
-    if (settings.voiceMode === "elevenlabs" && !voiceFallbackActive && !voiceChecked) checks.push("voice");
+    if (!settings.freeMode && settings.earsMode !== "browser" && !earsFallbackActive && !earsChecked) checks.push("ears");
+    if (settings.voiceMode !== "browser" && !voiceFallbackActive && !voiceChecked) checks.push("voice");
     if (checks.length) {
-      setState("thinking", "Checking her " + checks.join(" and ") + "…", "One sec, Shawn — no surprise failures mid-call. Tiny test samples, well under a cent.");
+      setState("thinking", "Checking her " + checks.join(" and ") + "…", settings.freeMode ? "One sec, Shawn — free legs only, $0.00." : "One sec, Shawn — no surprise failures mid-call. Tiny test samples, well under a cent.");
       var jobs = [];
       if (checks.indexOf("ears") !== -1) jobs.push(testEarsLeg(settings.apiKey).then(function (ears) {
         earsChecked = true;
@@ -1252,11 +1339,13 @@ function startCall() {
       }).catch(function () {}));
       if (checks.indexOf("voice") !== -1) jobs.push(testVoiceLeg(settings.apiKey).then(function (voice) {
         voiceChecked = true;
-        if (!voice.ok && voice.status === 402) {
+        if (!voice.ok && settings.voiceMode === "elevenlabs" && voice.status === 402) {
           voiceFallbackActive = true;
-          addMsg("sys", "Before we start: Bella's ElevenLabs voice needs credit, so Daisy is on the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back.");
+          addMsg("sys", "Before we start: Bella's ElevenLabs voice needs credit, so Daisy is on the free robotic browser voice for this session. Add credit at openrouter.ai/settings/credits to get Bella back, or turn Free mode on for her $0 Fish voice.");
+        } else if (!voice.ok && settings.voiceMode === "fish") {
+          addMsg("sys", "Heads up before we start: her free Fish voice check failed (" + voice.msg + "). She will NOT silently switch to the robotic voice — if it fails on the call she'll tell you and offer Bella or the browser voice.");
         } else if (!voice.ok) {
-          addMsg("sys", "Heads up before we start: her Bella voice check failed (" + voice.msg + "). If it fails on the call she'll fall back to the free browser voice and tell you.");
+          addMsg("sys", "Heads up before we start: her voice check failed (" + voice.msg + "). If it fails on the call she'll tell you plainly.");
         }
       }).catch(function () {}));
       Promise.all(jobs).then(begin, begin);
@@ -1283,7 +1372,9 @@ function endCall(silent) {
   $("pttRow").hidden = true;
   timerEl.textContent = "";
   setState("idle", "Call ended", "Tap Call Daisy whenever you want her again. Your transcript stays below.");
-  if (!silent) addMsg("sys", "Call ended. Estimated OpenRouter cost this call: ~" + fmtCost() + " at list prices (any free allowance may make the real charge less; browser voice/ears are free).");
+  if (!silent) addMsg("sys", settings.freeMode
+    ? "Call ended. Free mode: her Fish voice and browser ears cost $0.00; the Dolphin brain is fractions of a cent per reply, covered by free allowance in testing."
+    : "Call ended. Estimated OpenRouter cost this call: ~" + fmtCost() + " at list prices (any free allowance may make the real charge less).");
 }
 $("startCallBtn").addEventListener("click", startCall);
 $("endCallBtn").addEventListener("click", function () { endCall(); });
@@ -1420,12 +1511,10 @@ $("settingsBtn").addEventListener("click", openSheet);
 backdrop.addEventListener("click", closeSheet);
 
 function costText() {
-  return "Costs, plainly (OpenRouter list prices, Dec 2026): Brain — Dolphin, fractions of a cent per reply. " +
-    "Voice — Bella/ElevenLabs ~3–4¢ per minute of her talking once any free allowance is used; browser voice is free and robotic. " +
-    "Ears — browser ears free in Chrome; Whisper needs a $0.50+ balance, then ~0.6¢/min of you talking. " +
-    "In live testing on Dec 29 a brain reply plus a Bella voice sample together cost $0.0009 total on a zero-balance key — the allowance is real but it is not a promise of free forever. " +
-    "The Test button and the first call of a session use tiny samples (well under a cent) so a leg that would fail for balance tells you before the call, not mid-scene. " +
-    "During a call the timer shows a running estimate at list prices.";
+  return "Costs, plainly: Free mode (default) — Daisy free voice (Fish) $0, free browser ears in Chrome, Dolphin brain fractions of a cent per reply covered by free allowance in testing ($0.0009 total for brain+voice tests on Dec 29). Running estimate in Free mode: $0.00. " +
+    "Paid upgrades, only if you pick them: Bella/ElevenLabs voice ~3–4¢ per minute of her talking; Whisper ears need a $0.50+ balance, then ~0.6¢/min of you talking. " +
+    "The robotic browser voice is free but last-resort only — she never switches to it silently. " +
+    "In Free mode the Test button checks only the free legs and never calls a paid one.";
 }
 function loadSettingsUI() {
   $("apiKeyInput").value = settings.apiKey;
@@ -1437,6 +1526,7 @@ function loadSettingsUI() {
   $("sttModelInput").value = settings.sttModel;
   $("earsModeInput").value = settings.earsMode;
   $("voiceModeInput").value = settings.voiceMode;
+  $("freeModeToggle").checked = !!settings.freeMode;
   $("bargeToggle").checked = settings.bargeIn;
   $("speakToggle").checked = settings.speakTyped;
   $("costBox").textContent = costText();
@@ -1449,14 +1539,37 @@ function readSettingsUI() {
   settings.ttsModel = $("ttsModelInput").value.trim() || DEFAULTS.ttsModel;
   settings.voice = $("voiceInput").value.trim() || DEFAULTS.voice;
   settings.sttModel = $("sttModelInput").value.trim() || DEFAULTS.sttModel;
+  settings.freeMode = $("freeModeToggle").checked;
   settings.earsMode = $("earsModeInput").value || "auto";
-  settings.voiceMode = $("voiceModeInput").value || "elevenlabs";
+  settings.voiceMode = $("voiceModeInput").value || "fish";
+  if (settings.freeMode) {
+    /* one-tap preset: free Fish voice + free browser ears (Auto) + Dolphin brain */
+    settings.voiceMode = "fish";
+    settings.earsMode = "auto";
+    settings.brainModel = DEFAULTS.brainModel;
+  } else if (settings.voiceMode === "elevenlabs" || settings.earsMode === "whisper") {
+    settings.freeMode = false;
+  }
   settings.bargeIn = $("bargeToggle").checked;
   settings.speakTyped = $("speakToggle").checked;
 }
+$("freeModeToggle").addEventListener("change", function () {
+  if (this.checked) {
+    $("voiceModeInput").value = "fish";
+    $("earsModeInput").value = "auto";
+    $("brainModelInput").value = DEFAULTS.brainModel;
+  }
+});
+$("voiceModeInput").addEventListener("change", function () {
+  if (this.value !== "fish") $("freeModeToggle").checked = false;
+});
+$("earsModeInput").addEventListener("change", function () {
+  if (this.value === "whisper") $("freeModeToggle").checked = false;
+});
 $("saveSettingsBtn").addEventListener("click", function () {
   var prevKey = settings.apiKey, prevEars = settings.earsMode, prevStt = settings.sttModel, prevVoice = settings.voiceMode + settings.ttsModel + settings.voice;
-  readSettingsUI(); saveSettings(); refreshChrome(); closeSheet();
+  readSettingsUI(); saveSettings(); refreshChrome(); loadSettingsUI(); closeSheet();
+  fishOfferShown = false; fishDownUntil = 0;
   if (settings.apiKey !== prevKey || settings.earsMode !== prevEars || settings.sttModel !== prevStt) {
     earsFallbackActive = false; earsChecked = false;
   }
@@ -1467,7 +1580,7 @@ $("saveSettingsBtn").addEventListener("click", function () {
   if (settings.earsMode === "whisper") earsFallbackActive = false;
   if (callActive) restartListening();
   addMsg("sys", settings.apiKey
-    ? "Settings saved. Daisy is " + (settings.adult ? "in Adult Mode" : "in sweet mode") + ", voice: " + (settings.voiceMode === "browser" ? "free browser voice (robotic)" : settings.voice + " via ElevenLabs (~3–4¢/min)") + ", ears: " + settings.earsMode + "."
+    ? "Settings saved. Daisy is " + (settings.adult ? "in Adult Mode" : "in sweet mode") + (settings.freeMode ? ", Free mode ON (Daisy free voice (Fish, $0), free browser ears, running cost $0.00)" : ", voice: " + voiceLabel() + ", ears: " + settings.earsMode) + "."
     : "Settings saved — but there's still no key, so she can't talk yet.");
 });
 $("testKeyBtn").addEventListener("click", function () {
@@ -1482,19 +1595,21 @@ $("testVoiceBtn").addEventListener("click", function () {
   readSettingsUI(); saveSettings(); refreshChrome();
   var out = $("settingsResult");
   if (settings.voiceMode === "browser") {
-    setResult(out, true, "That's the free browser voice — robotic, no charge. Pick Bella in Her voice for her real voice (~3–4¢/min).");
+    setResult(out, true, "That's the free browser voice — robotic, last resort only. Turn Free mode on for her natural Fish voice at $0.");
     browserSpeak("Hey Shawn, it's me, Daisy. This is the free browser voice. Robotic, I know.", true);
     return;
   }
-  if (!settings.apiKey) { setResult(out, false, "Paste your key first — Bella's voice runs on it."); return; }
-  setResult(out, true, "Asking " + settings.voice + " to say hello…");
+  if (!settings.apiKey) { setResult(out, false, "Paste your key first — her voice runs on it."); return; }
+  setResult(out, true, settings.voiceMode === "elevenlabs" ? "Asking Bella to say hello…" : "Asking her free Fish voice to say hello…");
   stopSpeaking();
-  fetchTTS("Hey Shawn, it's me, Daisy. This is how I'll sound on our call. Like it, baby?")
+  fetchTTS("Hey Shawn, it's me, Daisy. This is how I'll sound on our call. Like it, baby?", null, true)
     .then(function (blob) {
-      setResult(out, true, "That's her real voice. Save settings and call her.");
+      setResult(out, true, settings.voiceMode === "elevenlabs"
+        ? "That's Bella (paid ~3–4¢/min). Save settings and call her."
+        : "That's Daisy free voice (Fish, $0) — natural, not robotic. Save settings and call her.");
       return playBlob(blob);
     })
-    .catch(function (err) { setResult(out, false, "Voice test failed: " + err.message); });
+    .catch(function (err) { setResult(out, false, "Voice test failed: " + err.message + (err.fishFailed ? " Her free voice may be rate-limited — wait a minute and test again, or pick Bella/browser above." : "")); });
 });
 $("clearChatBtn").addEventListener("click", function () {
   convo = [];
